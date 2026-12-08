@@ -84,27 +84,43 @@ export default function AdminDashboard() {
   const fetchDashboardStats = async () => {
     try {
       const token = localStorage.getItem('adminToken');
-      const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/admin/vendors/list?limit=1`, {
-        headers: {
-          'Authorization': `Bearer ${token}`,
-        },
-      });
+      const headers = { Authorization: `Bearer ${token}` };
+      const base = process.env.NEXT_PUBLIC_BACKEND_URL;
 
-      if (response.ok) {
-        const data = await response.json();
-        if (data.success) {
-          const vendorStats = data.data.stats;
-          setStats({
-            totalUsers: 1234, // TODO: Fetch from user API
-            totalVendors: vendorStats.total,
-            activeVendors: vendorStats.approved,
-            pendingVendors: vendorStats.pending,
-            suspendedVendors: vendorStats.suspended,
-            totalOrders: 8901, // TODO: Fetch from orders API
-            totalRevenue: 1234567 // TODO: Fetch from revenue API
-          });
+      const [vendorsRes, analyticsRes] = await Promise.all([
+        fetch(`${base}/api/admin/vendors/list?limit=1`, { headers }),
+        fetch(`${base}/api/admin/analytics/summary?range=30d`, { headers }),
+      ]);
+
+      let next: DashboardStats = { ...stats };
+
+      if (vendorsRes.ok) {
+        const vendorsData = await vendorsRes.json();
+        if (vendorsData.success) {
+          const vendorStats = vendorsData.data.stats;
+          next = {
+            ...next,
+            totalVendors: vendorStats.total || 0,
+            activeVendors: vendorStats.approved || 0,
+            pendingVendors: vendorStats.pending || 0,
+            suspendedVendors: vendorStats.suspended || 0,
+          };
         }
       }
+
+      if (analyticsRes.ok) {
+        const analyticsData = await analyticsRes.json();
+        if (analyticsData.success && analyticsData.summary) {
+          next = {
+            ...next,
+            totalUsers: analyticsData.summary.totalUsers || 0,
+            totalOrders: analyticsData.summary.totalOrders || 0,
+            totalRevenue: analyticsData.summary.totalRevenue || 0,
+          };
+        }
+      }
+
+      setStats(next);
     } catch (error) {
       console.error('Failed to fetch dashboard stats:', error);
     }
@@ -214,32 +230,21 @@ export default function AdminDashboard() {
           </div>
         </div>
 
-        {/* Recent Activity */}
+        {/* Quick links */}
         <div className="bg-white shadow rounded-lg">
           <div className="px-4 py-5 sm:p-6">
-            <h3 className="text-lg leading-6 font-medium text-gray-900 mb-4">Recent Activity</h3>
-            <div className="space-y-4">
-              <div className="flex items-center space-x-3">
-                <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                <span className="text-sm text-gray-600">New vendor registration: TechStore</span>
-                <span className="text-xs text-gray-400">2 hours ago</span>
-              </div>
-              <div className="flex items-center space-x-3">
-                <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
-                <span className="text-sm text-gray-600">Order #12345 completed</span>
-                <span className="text-xs text-gray-400">4 hours ago</span>
-              </div>
-              <div className="flex items-center space-x-3">
-                <div className="w-2 h-2 bg-yellow-500 rounded-full"></div>
-                <span className="text-sm text-gray-600">New user registration: john@example.com</span>
-                <span className="text-xs text-gray-400">6 hours ago</span>
-              </div>
-              <div className="flex items-center space-x-3">
-                <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
-                <span className="text-sm text-gray-600">Payment received: ₹5,000</span>
-                <span className="text-xs text-gray-400">8 hours ago</span>
-              </div>
+            <h3 className="text-lg leading-6 font-medium text-gray-900 mb-4">Quick links</h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
+              <a href="/orders" className="rounded-lg border border-gray-200 px-4 py-3 hover:bg-gray-50">Orders</a>
+              <a href="/vendors" className="rounded-lg border border-gray-200 px-4 py-3 hover:bg-gray-50">Vendors</a>
+              <a href="/products" className="rounded-lg border border-gray-200 px-4 py-3 hover:bg-gray-50">Products</a>
+              <a href="/analytics" className="rounded-lg border border-gray-200 px-4 py-3 hover:bg-gray-50">Analytics (30d KPIs above)</a>
             </div>
+            {stats.pendingVendors > 0 && (
+              <p className="mt-4 text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+                {stats.pendingVendors} vendor{stats.pendingVendors === 1 ? '' : 's'} awaiting approval
+              </p>
+            )}
           </div>
         </div>
       </div>
