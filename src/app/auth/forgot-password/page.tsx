@@ -15,6 +15,7 @@ import { useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
+import PasswordRevealToggle from '@/components/PasswordRevealToggle';
 
 function ForgotPasswordContent() {
     const router = useRouter();
@@ -23,6 +24,8 @@ function ForgotPasswordContent() {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
+    const [showPassword, setShowPassword] = useState(false);
+    const [showConfirmPassword, setShowConfirmPassword] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState('');
     const [success, setSuccess] = useState('');
@@ -163,34 +166,46 @@ function ForgotPasswordContent() {
                                             <label htmlFor="password" className="block text-sm font-medium text-gray-700">
                                                 New Password
                                             </label>
-                                            <input
-                                                id="password"
-                                                name="password"
-                                                type="password"
-                                                autoComplete="new-password"
-                                                required
-                                                value={password}
-                                                onChange={(e) => setPassword(e.target.value)}
-                                                className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-red-500 focus:border-red-500"
-                                                placeholder="Enter your new password"
-                                            />
+                                            <div className="relative mt-1">
+                                                <input
+                                                    id="password"
+                                                    name="password"
+                                                    type={showPassword ? 'text' : 'password'}
+                                                    autoComplete="new-password"
+                                                    required
+                                                    value={password}
+                                                    onChange={(e) => setPassword(e.target.value)}
+                                                    className="block w-full px-3 py-2 pr-10 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-red-500 focus:border-red-500"
+                                                    placeholder="Enter your new password"
+                                                />
+                                                <PasswordRevealToggle
+                                                    show={showPassword}
+                                                    onToggle={() => setShowPassword((v) => !v)}
+                                                />
+                                            </div>
                                         </div>
 
                                         <div>
                                             <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-700">
                                                 Confirm New Password
                                             </label>
-                                            <input
-                                                id="confirmPassword"
-                                                name="confirmPassword"
-                                                type="password"
-                                                autoComplete="new-password"
-                                                required
-                                                value={confirmPassword}
-                                                onChange={(e) => setConfirmPassword(e.target.value)}
-                                                className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-red-500 focus:border-red-500"
-                                                placeholder="Confirm your new password"
-                                            />
+                                            <div className="relative mt-1">
+                                                <input
+                                                    id="confirmPassword"
+                                                    name="confirmPassword"
+                                                    type={showConfirmPassword ? 'text' : 'password'}
+                                                    autoComplete="new-password"
+                                                    required
+                                                    value={confirmPassword}
+                                                    onChange={(e) => setConfirmPassword(e.target.value)}
+                                                    className="block w-full px-3 py-2 pr-10 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-red-500 focus:border-red-500"
+                                                    placeholder="Confirm your new password"
+                                                />
+                                                <PasswordRevealToggle
+                                                    show={showConfirmPassword}
+                                                    onToggle={() => setShowConfirmPassword((v) => !v)}
+                                                />
+                                            </div>
                                         </div>
 
                                         <div>
