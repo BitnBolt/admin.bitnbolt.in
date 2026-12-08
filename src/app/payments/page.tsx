@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import SidebarLayout from '../sidebar-layout';
 import { downloadCsvFromApi } from '@/lib/download-csv';
@@ -274,7 +275,12 @@ export default function PaymentsPage() {
                               </p>
                             </Td>
                             <Td>
-                              <button className="text-red-600 hover:text-red-900 text-sm font-medium">View</button>
+                              <Link
+                                href={`/orders/${encodeURIComponent(payment.orderId)}`}
+                                className="text-red-600 hover:text-red-900 text-sm font-medium"
+                              >
+                                View
+                              </Link>
                             </Td>
                           </tr>
                         ))}
