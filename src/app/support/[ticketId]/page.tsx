@@ -3,6 +3,8 @@
 import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
+import { canManageOrders } from '@/lib/admin-permissions';
+import ForbiddenPanel from '@/components/ForbiddenPanel';
 
 type AdminSession = {
   id: string;
@@ -45,10 +47,7 @@ export default function AdminSupportTicketPage() {
   const [note, setNote] = useState('');
   const [status, setStatus] = useState('under_review');
 
-  const canManage = useMemo(() => {
-    if (!admin) return false;
-    return admin.role === 'super_admin' || admin.permissions?.includes('manage_orders');
-  }, [admin]);
+  const canManage = useMemo(() => canManageOrders(admin), [admin]);
 
   useEffect(() => {
     (async () => {
@@ -135,7 +134,11 @@ export default function AdminSupportTicketPage() {
   }
 
   if (!canManage) {
-    return <div className="p-8 text-gray-600">Missing manage_orders permission.</div>;
+    return (
+      <div className="p-8">
+        <ForbiddenPanel permission="manage_orders" />
+      </div>
+    );
   }
 
   return (

@@ -5,6 +5,8 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
 import SidebarLayout from '../sidebar-layout';
+import { canManageProducts } from '@/lib/admin-permissions';
+import ForbiddenPanel from '@/components/ForbiddenPanel';
 
 interface Admin {
   id: string;
@@ -113,10 +115,7 @@ function ProductsPageInner() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const canManage = useMemo(() => {
-    if (!admin) return false;
-    return admin.role === 'super_admin' || admin.permissions?.includes('manage_products');
-  }, [admin]);
+  const canManage = useMemo(() => canManageProducts(admin), [admin]);
 
   const checkAuth = useCallback(async () => {
     const token = localStorage.getItem('adminToken');
@@ -318,13 +317,7 @@ function ProductsPageInner() {
   if (!canManage) {
     return (
       <SidebarLayout>
-        <div className="bg-white rounded-lg shadow p-8 text-center">
-          <h2 className="text-xl font-semibold text-gray-900 mb-2">Products</h2>
-          <p className="text-gray-500">
-            You need the <code className="text-sm bg-gray-100 px-1 rounded">manage_products</code> permission
-            (or super admin) to manage product pricing.
-          </p>
-        </div>
+        <ForbiddenPanel permission="manage_products" />
       </SidebarLayout>
     );
   }

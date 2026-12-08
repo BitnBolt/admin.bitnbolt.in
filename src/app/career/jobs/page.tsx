@@ -4,6 +4,8 @@ import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import SidebarLayout from '../../sidebar-layout';
+import { canManageCareers } from '@/lib/admin-permissions';
+import ForbiddenPanel from '@/components/ForbiddenPanel';
 
 interface Admin {
   id: string;
@@ -80,10 +82,7 @@ export default function CareerJobsPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const canManage = useMemo(() => {
-    if (!admin) return false;
-    return admin.role === 'super_admin' || admin.permissions?.includes('manage_careers');
-  }, [admin]);
+  const canManage = useMemo(() => canManageCareers(admin), [admin]);
 
   const checkAuth = useCallback(async () => {
     const token = localStorage.getItem('adminToken');
@@ -265,12 +264,7 @@ export default function CareerJobsPage() {
   if (!canManage) {
     return (
       <SidebarLayout>
-        <div className="bg-white rounded-lg shadow p-8 text-center">
-          <h2 className="text-xl font-semibold mb-2">Career · Job postings</h2>
-          <p className="text-gray-500">
-            Needs <code className="bg-gray-100 px-1 rounded text-sm">manage_careers</code> or super admin.
-          </p>
-        </div>
+        <ForbiddenPanel permission="manage_careers" />
       </SidebarLayout>
     );
   }

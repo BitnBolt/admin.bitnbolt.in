@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import SidebarLayout from '../../sidebar-layout';
+import { canManageNotifications } from '@/lib/admin-permissions';
+import ForbiddenPanel from '@/components/ForbiddenPanel';
 
 type Admin = {
   id: string;
@@ -35,14 +37,6 @@ type Chat = {
   isActive: boolean;
 };
 
-function canManage(admin: Admin | null) {
-  if (!admin) return false;
-  return (
-    admin.role === 'super_admin' ||
-    admin.permissions?.includes('manage_notifications') ||
-    admin.permissions?.includes('manage_settings')
-  );
-}
 
 function botIdOf(chat: Chat): string {
   return typeof chat.botId === 'string' ? chat.botId : chat.botId?._id;
@@ -122,7 +116,7 @@ export default function TelegramBotsPage() {
         }
         const session = await sessionRes.json();
         setAdmin(session.data.admin);
-        if (canManage(session.data.admin)) {
+        if (canManageNotifications(session.data.admin)) {
           await loadAll();
         }
       } catch {
@@ -305,15 +299,10 @@ export default function TelegramBotsPage() {
     );
   }
 
-  if (!canManage(admin)) {
+  if (!canManageNotifications(admin)) {
     return (
       <SidebarLayout>
-        <div className="bg-white rounded-lg shadow p-6">
-          <h1 className="text-xl font-semibold text-gray-900">Telegram bots</h1>
-          <p className="mt-2 text-sm text-gray-600">
-            Needs <code className="bg-gray-100 px-1 rounded">manage_notifications</code>.
-          </p>
-        </div>
+        <ForbiddenPanel permission="manage_notifications" />
       </SidebarLayout>
     );
   }

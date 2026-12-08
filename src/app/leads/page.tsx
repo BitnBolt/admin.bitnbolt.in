@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import SidebarLayout from '../sidebar-layout';
+import { canManageSettings } from '@/lib/admin-permissions';
+import ForbiddenPanel from '@/components/ForbiddenPanel';
 
 type AdminSession = {
   id: string;
@@ -51,10 +53,7 @@ export default function LeadsPage() {
   const [expanded, setExpanded] = useState<string | null>(null);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
 
-  const canManage = useMemo(() => {
-    if (!admin) return false;
-    return admin.role === 'super_admin' || admin.permissions?.includes('manage_settings');
-  }, [admin]);
+  const canManage = useMemo(() => canManageSettings(admin), [admin]);
 
   useEffect(() => {
     (async () => {
@@ -160,9 +159,7 @@ export default function LeadsPage() {
   if (!canManage) {
     return (
       <SidebarLayout>
-        <div className="rounded-lg border border-amber-200 bg-amber-50 p-6 text-amber-900">
-          You need <code>manage_settings</code> to view the leads inbox.
-        </div>
+        <ForbiddenPanel permission="manage_settings" />
       </SidebarLayout>
     );
   }

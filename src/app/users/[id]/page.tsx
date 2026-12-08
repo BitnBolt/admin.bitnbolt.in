@@ -4,6 +4,16 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import SidebarLayout from '../../sidebar-layout';
+import ForbiddenPanel from '@/components/ForbiddenPanel';
+import { canManageUsers } from '@/lib/admin-permissions';
+
+type AdminSession = {
+  id: string;
+  email: string;
+  admin_name: string;
+  role: string;
+  permissions: string[];
+};
 
 type UserDetail = {
   _id: string;
@@ -44,11 +54,15 @@ export default function AdminUserDetailPage() {
   const params = useParams();
   const userId = params.id as string;
 
+  const [admin, setAdmin] = useState<AdminSession | null>(null);
+  const [authLoading, setAuthLoading] = useState(true);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [user, setUser] = useState<UserDetail | null>(null);
   const [stats, setStats] = useState<Stats>({ orderCount: 0, totalSpent: 0, paidSpent: 0 });
   const [orders, setOrders] = useState<OrderRow[]>([]);
+
+  const canManage = useMemo(() => canManageUsers(admin), [admin]);
 
   const money = useMemo(
     () =>
@@ -60,7 +74,37 @@ export default function AdminUserDetailPage() {
     []
   );
 
+  useEffect(() => {
+    const checkSession = async () => {
+      const token = localStorage.getItem('adminToken');
+      if (!token) {
+        router.push('/auth/signin');
+        return;
+      }
+      try {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/admin/session`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (!response.ok) {
+          localStorage.removeItem('adminToken');
+          router.push('/auth/signin');
+          return;
+        }
+        const data = await response.json();
+        setAdmin(data.data.admin);
+      } catch (err) {
+        console.error('Admin session check failed', err);
+        localStorage.removeItem('adminToken');
+        router.push('/auth/signin');
+      } finally {
+        setAuthLoading(false);
+      }
+    };
+    void checkSession();
+  }, [router]);
+
   const load = useCallback(async () => {
+    if (!canManage) return;
     const token = localStorage.getItem('adminToken');
     if (!token) {
       router.push('/auth/signin');
@@ -83,11 +127,30 @@ export default function AdminUserDetailPage() {
     } finally {
       setLoading(false);
     }
-  }, [router, userId]);
+  }, [canManage, router, userId]);
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    if (admin && canManage) void load();
+    else if (admin && !canManage) setLoading(false);
+  }, [admin, canManage, load]);
+
+  if (authLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-red-600" />
+      </div>
+    );
+  }
+
+  if (!admin) return null;
+
+  if (!canManage) {
+    return (
+      <SidebarLayout>
+        <ForbiddenPanel permission="manage_users" />
+      </SidebarLayout>
+    );
+  }
 
   return (
     <SidebarLayout>
@@ -202,40 +265,34 @@ export default function AdminUserDetailPage() {
                         <th className="px-4 py-3 text-left text-xs font-medium uppercase text-gray-500">
                           Date
                         </th>
-                        <th className="px-4 py-3 text-left text-xs font-medium uppercase text-gray-500">
-                          Actions
-                        </th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-200">
+                    <tbody className="divide-y divide-gray-100 bg-white">
                       {orders.map((order) => (
                         <tr key={order.orderId}>
-                          <td className="px-4 py-3 text-sm font-medium text-gray-900">
-                            {order.orderId}
+                          <td className="px-4 py-3 text-sm">
+                            <Link
+                              href={`/orders/${order.orderId}`}
+                              className="font-medium text-red-600 hover:underline"
+                            >
+                              {order.orderId}
+                            </Link>
                             {order.city ? (
-                              <span className="block text-xs text-gray-400">{order.city}</span>
+                              <div className="text-xs text-gray-500">{order.city}</div>
                             ) : null}
                           </td>
-                          <td className="px-4 py-3 text-sm text-gray-600">{order.status}</td>
-                          <td className="px-4 py-3 text-sm text-gray-600">
-                            {(order.paymentMethod || '—').toUpperCase()} ·{' '}
-                            {order.paymentStatus || '—'}
+                          <td className="px-4 py-3 text-sm text-gray-700">{order.status}</td>
+                          <td className="px-4 py-3 text-sm text-gray-700">
+                            {[order.paymentMethod, order.paymentStatus].filter(Boolean).join(' · ') ||
+                              '—'}
                           </td>
                           <td className="px-4 py-3 text-sm text-gray-900">
                             {money.format(order.totalAmount || 0)}
                           </td>
-                          <td className="px-4 py-3 text-sm text-gray-600">
+                          <td className="px-4 py-3 text-sm text-gray-500">
                             {order.createdAt
-                              ? new Date(order.createdAt).toLocaleDateString('en-IN')
+                              ? new Date(order.createdAt).toLocaleString('en-IN')
                               : '—'}
-                          </td>
-                          <td className="px-4 py-3 text-sm">
-                            <Link
-                              href={`/orders/${encodeURIComponent(order.orderId)}`}
-                              className="font-medium text-red-600 hover:text-red-800"
-                            >
-                              View
-                            </Link>
                           </td>
                         </tr>
                       ))}
@@ -254,8 +311,8 @@ export default function AdminUserDetailPage() {
 function StatCard({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-lg bg-white p-4 shadow">
-      <p className="text-xs uppercase tracking-wide text-gray-400">{label}</p>
-      <p className="mt-1 text-2xl font-bold text-gray-900">{value}</p>
+      <p className="text-sm text-gray-500">{label}</p>
+      <p className="mt-1 text-2xl font-semibold text-gray-900">{value}</p>
     </div>
   );
 }

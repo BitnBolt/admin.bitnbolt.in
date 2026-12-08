@@ -27,6 +27,12 @@ import {
   FaHistory,
   FaInbox,
 } from "react-icons/fa";
+import {
+  canManageNotifications,
+  canViewAudit,
+  hasPermission,
+  isSuperAdmin,
+} from "@/lib/admin-permissions";
 
 type NavLink = {
   kind: "link";
@@ -238,22 +244,16 @@ const navItems: NavItem[] = [
 
 function canSeeNavItem(admin: Admin | null, item: NavItem): boolean {
   if (!admin) return false;
-  if (admin.role === "super_admin") return true;
+  if (isSuperAdmin(admin)) return true;
   if (item.kind === "link" && item.superAdminOnly) return false;
   if (!item.permission) return true;
   if (item.permission === "manage_notifications") {
-    return (
-      admin.permissions?.includes("manage_notifications") ||
-      admin.permissions?.includes("manage_settings")
-    );
+    return canManageNotifications(admin);
   }
   if (item.permission === "view_audit") {
-    return (
-      admin.permissions?.includes("manage_admins") ||
-      admin.permissions?.includes("manage_settings")
-    );
+    return canViewAudit(admin);
   }
-  return admin.permissions?.includes(item.permission) ?? false;
+  return hasPermission(admin, item.permission);
 }
 
 function resolvePageTitle(pathname: string): string {

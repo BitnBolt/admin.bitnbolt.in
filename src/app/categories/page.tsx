@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { canManageProducts } from '@/lib/admin-permissions';
+import ForbiddenPanel from '@/components/ForbiddenPanel';
 
 type AdminSession = {
   role: string;
@@ -30,10 +32,7 @@ export default function AdminCategoriesPage() {
   const [name, setName] = useState('');
   const [parentId, setParentId] = useState('');
 
-  const canManage = useMemo(() => {
-    if (!admin) return false;
-    return admin.role === 'super_admin' || admin.permissions?.includes('manage_products');
-  }, [admin]);
+  const canManage = useMemo(() => canManageProducts(admin), [admin]);
 
   useEffect(() => {
     (async () => {
@@ -163,10 +162,7 @@ export default function AdminCategoriesPage() {
   if (!canManage) {
     return (
       <div className="p-8">
-        <h1 className="text-2xl font-bold mb-2">Categories</h1>
-        <p className="text-gray-600">
-          Requires <code className="bg-gray-100 px-1 rounded text-sm">manage_products</code>.
-        </p>
+        <ForbiddenPanel permission="manage_products" />
       </div>
     );
   }

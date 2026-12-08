@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { canManageOrders } from '@/lib/admin-permissions';
+import ForbiddenPanel from '@/components/ForbiddenPanel';
 
 type AdminSession = {
   id: string;
@@ -33,10 +35,7 @@ export default function AdminSupportPage() {
   const [error, setError] = useState<string | null>(null);
   const [statusFilter, setStatusFilter] = useState('');
 
-  const canManage = useMemo(() => {
-    if (!admin) return false;
-    return admin.role === 'super_admin' || admin.permissions?.includes('manage_orders');
-  }, [admin]);
+  const canManage = useMemo(() => canManageOrders(admin), [admin]);
 
   useEffect(() => {
     (async () => {
@@ -98,11 +97,7 @@ export default function AdminSupportPage() {
   if (!canManage) {
     return (
       <div className="p-8">
-        <h1 className="text-2xl font-bold mb-2">Support / Disputes</h1>
-        <p className="text-gray-600">
-          You need <code className="bg-gray-100 px-1 rounded text-sm">manage_orders</code> to triage
-          tickets.
-        </p>
+        <ForbiddenPanel permission="manage_orders" />
       </div>
     );
   }

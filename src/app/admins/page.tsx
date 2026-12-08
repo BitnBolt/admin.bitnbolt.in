@@ -1,8 +1,10 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import SidebarLayout from '../sidebar-layout';
+import ForbiddenPanel from '@/components/ForbiddenPanel';
+import { canManageAdmins } from '@/lib/admin-permissions';
 import Image from 'next/image';
 
 interface Admin {
@@ -52,14 +54,15 @@ export default function AdminsPage() {
   });
   const [isUpdating, setIsUpdating] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
-
-  
+  const canManage = useMemo(() => canManageAdmins(admin), [admin]);
 
   useEffect(() => {
-    if (admin) {
+    if (admin && canManage) {
       fetchAdmins();
+    } else if (admin && !canManage) {
+      setIsLoadingAdmins(false);
     }
-  }, [admin]);
+  }, [admin, canManage]);
 
   const checkAuth = async () => {
     const token = localStorage.getItem('adminToken');
@@ -273,13 +276,21 @@ export default function AdminsPage() {
     return null;
   }
 
+  if (!canManage) {
+    return (
+      <SidebarLayout>
+        <ForbiddenPanel permission="manage_admins" />
+      </SidebarLayout>
+    );
+  }
+
   return (
     <SidebarLayout>
       <div className="space-y-6">
         {/* Header */}
         <div className="flex justify-between items-center">
           <h1 className="text-2xl font-bold text-gray-900">Admin Management</h1>
-          {admin?.role === 'super_admin' && (
+          {canManage && (
             <button
               onClick={() => setShowAddModal(true)}
               className="bg-red-600 text-white px-4 py-2 rounded-md hover:bg-red-700 transition-colors duration-200"

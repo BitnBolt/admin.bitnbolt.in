@@ -4,6 +4,8 @@ export const dynamic = 'force-dynamic';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { canManageSettings } from '@/lib/admin-permissions';
+import ForbiddenPanel from '@/components/ForbiddenPanel';
 
 type AdminSession = {
   id: string;
@@ -57,10 +59,7 @@ export default function SettingsPage() {
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
 
-  const canManage = useMemo(() => {
-    if (!admin) return false;
-    return admin.role === 'super_admin' || admin.permissions?.includes('manage_settings');
-  }, [admin]);
+  const canManage = useMemo(() => canManageSettings(admin), [admin]);
 
   useEffect(() => {
     const checkSession = async () => {
@@ -159,11 +158,7 @@ export default function SettingsPage() {
   if (!canManage) {
     return (
       <div className="p-8">
-        <h1 className="text-2xl font-bold mb-2">System Settings</h1>
-        <p className="text-gray-600">
-          You need the <code className="text-sm bg-gray-100 px-1 rounded">manage_settings</code>{' '}
-          permission to change platform settings.
-        </p>
+        <ForbiddenPanel permission="manage_settings" />
       </div>
     );
   }

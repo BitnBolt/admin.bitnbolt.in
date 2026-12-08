@@ -2,6 +2,8 @@
 
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { canManageCareers } from '@/lib/admin-permissions';
+import ForbiddenPanel from '@/components/ForbiddenPanel';
 
 interface Admin {
   id: string;
@@ -93,10 +95,7 @@ export function CareerApplicationsPanel({ scope }: { scope: ApplicationScope }) 
   const [capOpen, setCapOpen] = useState(false);
   const [capToggleSaving, setCapToggleSaving] = useState(false);
 
-  const canManage = useMemo(() => {
-    if (!admin) return false;
-    return admin.role === 'super_admin' || admin.permissions?.includes('manage_careers');
-  }, [admin]);
+  const canManage = useMemo(() => canManageCareers(admin), [admin]);
 
   const checkAuth = useCallback(async () => {
     const token = localStorage.getItem('adminToken');
@@ -258,17 +257,7 @@ export function CareerApplicationsPanel({ scope }: { scope: ApplicationScope }) 
   }
 
   if (!canManage) {
-    return (
-      <div className="bg-white rounded-lg shadow p-8 text-center">
-        <h2 className="text-xl font-semibold mb-2">
-          Career · {isCap ? 'CAP Applications' : 'Internship Applications'}
-        </h2>
-        <p className="text-gray-500">
-          Needs <code className="bg-gray-100 px-1 rounded text-sm">manage_careers</code> or super
-          admin.
-        </p>
-      </div>
-    );
+    return <ForbiddenPanel permission="manage_careers" />;
   }
 
   return (

@@ -4,12 +4,16 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import SidebarLayout from '../sidebar-layout';
+import ForbiddenPanel from '@/components/ForbiddenPanel';
 import { downloadCsvFromApi } from '@/lib/download-csv';
+import { canManageUsers } from '@/lib/admin-permissions';
 
 type AdminSession = {
   id: string;
   email: string;
   admin_name: string;
+  role: string;
+  permissions: string[];
 };
 
 type User = {
@@ -54,8 +58,10 @@ export default function UsersPage() {
   const [exporting, setExporting] = useState(false);
 
   const totalUsers = useMemo(() => stats.verified + stats.unverified, [stats]);
+  const canManage = useMemo(() => canManageUsers(admin), [admin]);
 
   const handleExport = async () => {
+    if (!canManage) return;
     setExporting(true);
     setError(null);
     try {
@@ -105,7 +111,7 @@ export default function UsersPage() {
   }, [router]);
 
   const fetchUsers = async (page = 1) => {
-    if (!admin) return;
+    if (!admin || !canManage) return;
     setLoading(true);
     setError(null);
     try {
@@ -139,11 +145,13 @@ export default function UsersPage() {
   };
 
   useEffect(() => {
-    if (admin) {
+    if (admin && canManage) {
       fetchUsers(1);
+    } else if (admin && !canManage) {
+      setLoading(false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [admin, statusFilter]);
+  }, [admin, canManage, statusFilter]);
 
   const handleSearch = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -160,6 +168,14 @@ export default function UsersPage() {
 
   if (!admin) {
     return null;
+  }
+
+  if (!canManage) {
+    return (
+      <SidebarLayout>
+        <ForbiddenPanel permission="manage_users" />
+      </SidebarLayout>
+    );
   }
 
   return (

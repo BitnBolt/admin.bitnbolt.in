@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import SidebarLayout from '../sidebar-layout';
+import { canManagePayments } from '@/lib/admin-permissions';
+import ForbiddenPanel from '@/components/ForbiddenPanel';
 
 type AdminSession = {
   id: string;
@@ -70,10 +72,7 @@ export default function PayoutsPage() {
     notes: '',
   });
 
-  const canManage = useMemo(() => {
-    if (!admin) return false;
-    return admin.role === 'super_admin' || admin.permissions?.includes('manage_payments');
-  }, [admin]);
+  const canManage = useMemo(() => canManagePayments(admin), [admin]);
 
   const money = useMemo(
     () =>
@@ -211,10 +210,7 @@ export default function PayoutsPage() {
   if (!canManage) {
     return (
       <SidebarLayout>
-        <div className="bg-white rounded-lg shadow p-8 text-center text-gray-600">
-          You need the <code className="text-sm bg-gray-100 px-1 rounded">manage_payments</code>{' '}
-          permission to manage vendor payouts.
-        </div>
+        <ForbiddenPanel permission="manage_payments" />
       </SidebarLayout>
     );
   }

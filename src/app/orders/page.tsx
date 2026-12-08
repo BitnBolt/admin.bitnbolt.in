@@ -5,6 +5,8 @@ import { Suspense, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import SidebarLayout from '../sidebar-layout';
 import { downloadCsvFromApi } from '@/lib/download-csv';
+import { canManageOrders } from '@/lib/admin-permissions';
+import ForbiddenPanel from '@/components/ForbiddenPanel';
 
 type AdminSession = {
   id: string;
@@ -109,10 +111,7 @@ function OrdersPageInner() {
     []
   );
 
-  const canManage = useMemo(() => {
-    if (!admin) return false;
-    return admin.role === 'super_admin' || admin.permissions?.includes('manage_orders');
-  }, [admin]);
+  const canManage = useMemo(() => canManageOrders(admin), [admin]);
 
   const [exporting, setExporting] = useState(false);
 
@@ -231,10 +230,7 @@ function OrdersPageInner() {
   if (!canManage) {
     return (
       <SidebarLayout>
-        <div className="bg-white rounded-lg shadow p-8 text-center text-gray-600">
-          You need the <code className="text-sm bg-gray-100 px-1 rounded">manage_orders</code> permission
-          to manage orders.
-        </div>
+        <ForbiddenPanel permission="manage_orders" />
       </SidebarLayout>
     );
   }

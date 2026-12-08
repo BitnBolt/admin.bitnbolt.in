@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import SidebarLayout from '../sidebar-layout';
+import { canViewAudit } from '@/lib/admin-permissions';
+import ForbiddenPanel from '@/components/ForbiddenPanel';
 
 type AdminSession = {
   id: string;
@@ -54,14 +56,7 @@ export default function AuditLogPage() {
   const [total, setTotal] = useState(0);
   const [expanded, setExpanded] = useState<string | null>(null);
 
-  const canView = useMemo(() => {
-    if (!admin) return false;
-    if (admin.role === 'super_admin') return true;
-    return (
-      admin.permissions?.includes('manage_admins') ||
-      admin.permissions?.includes('manage_settings')
-    );
-  }, [admin]);
+  const canView = useMemo(() => canViewAudit(admin), [admin]);
 
   useEffect(() => {
     (async () => {
@@ -143,9 +138,7 @@ export default function AuditLogPage() {
   if (!canView) {
     return (
       <SidebarLayout>
-        <div className="rounded-lg border border-amber-200 bg-amber-50 p-6 text-amber-900">
-          You need <code>manage_admins</code> or <code>manage_settings</code> to view the audit log.
-        </div>
+        <ForbiddenPanel permission="manage_admins or manage_settings" />
       </SidebarLayout>
     );
   }

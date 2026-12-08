@@ -4,6 +4,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import SidebarLayout from '../../sidebar-layout';
+import { canManageOrders } from '@/lib/admin-permissions';
+import ForbiddenPanel from '@/components/ForbiddenPanel';
 
 type AdminSession = {
   id: string;
@@ -92,10 +94,7 @@ export default function AdminOrderDetailPage() {
   const [nextStatus, setNextStatus] = useState('');
   const [comment, setComment] = useState('');
 
-  const canManage = useMemo(() => {
-    if (!admin) return false;
-    return admin.role === 'super_admin' || admin.permissions?.includes('manage_orders');
-  }, [admin]);
+  const canManage = useMemo(() => canManageOrders(admin), [admin]);
 
   const currency = useMemo(
     () =>
@@ -211,10 +210,7 @@ export default function AdminOrderDetailPage() {
   if (!canManage) {
     return (
       <SidebarLayout>
-        <div className="bg-white rounded-lg shadow p-8 text-center text-gray-600">
-          You need the <code className="text-sm bg-gray-100 px-1 rounded">manage_orders</code> permission
-          to view order details.
-        </div>
+        <ForbiddenPanel permission="manage_orders" />
       </SidebarLayout>
     );
   }

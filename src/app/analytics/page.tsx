@@ -3,12 +3,16 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import SidebarLayout from '../sidebar-layout';
+import ForbiddenPanel from '@/components/ForbiddenPanel';
 import { downloadCsvClient } from '@/lib/download-csv';
+import { canViewAnalytics } from '@/lib/admin-permissions';
 
 type AdminSession = {
   id: string;
   email: string;
   admin_name: string;
+  role: string;
+  permissions: string[];
 };
 
 type Summary = {
@@ -113,9 +117,14 @@ export default function AnalyticsPage() {
     checkSession();
   }, [router]);
 
+  const canView = useMemo(() => canViewAnalytics(admin), [admin]);
+
   useEffect(() => {
     const fetchAnalytics = async () => {
-      if (!admin) return;
+      if (!admin || !canView) {
+        if (admin && !canView) setLoading(false);
+        return;
+      }
       setLoading(true);
       setError(null);
       try {
@@ -147,7 +156,7 @@ export default function AnalyticsPage() {
     };
 
     fetchAnalytics();
-  }, [admin, range]);
+  }, [admin, canView, range]);
 
   if (authLoading) {
     return (
@@ -159,6 +168,14 @@ export default function AnalyticsPage() {
 
   if (!admin) {
     return null;
+  }
+
+  if (!canView) {
+    return (
+      <SidebarLayout>
+        <ForbiddenPanel permission="view_analytics" />
+      </SidebarLayout>
+    );
   }
 
   const handleExport = () => {

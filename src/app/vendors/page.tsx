@@ -4,6 +4,8 @@ import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import SidebarLayout from '../sidebar-layout';
+import ForbiddenPanel from '@/components/ForbiddenPanel';
+import { canManageProducts as canManageProductsPerm, canManageVendors } from '@/lib/admin-permissions';
 import Image from 'next/image';
 
 interface Admin {
@@ -175,10 +177,8 @@ export default function VendorsPage() {
   const [actionReason, setActionReason] = useState('');
   const [isPerformingAction, setIsPerformingAction] = useState(false);
 
-  const canManageProducts = useMemo(() => {
-    if (!admin) return false;
-    return admin.role === 'super_admin' || admin.permissions?.includes('manage_products');
-  }, [admin]);
+  const canManage = useMemo(() => canManageVendors(admin), [admin]);
+  const canManageProducts = useMemo(() => canManageProductsPerm(admin), [admin]);
 
   const checkAuth = useCallback(async () => {
     const token = localStorage.getItem('adminToken');
@@ -209,6 +209,10 @@ export default function VendorsPage() {
   }, [router]);
 
   const fetchVendors = useCallback(async () => {
+    if (!canManage) {
+      setIsLoadingVendors(false);
+      return;
+    }
     try {
       setIsLoadingVendors(true);
       const token = localStorage.getItem('adminToken');
@@ -236,15 +240,16 @@ export default function VendorsPage() {
     } finally {
       setIsLoadingVendors(false);
     }
-  }, [pagination.page, pagination.limit, statusFilter, searchTerm]);
+  }, [canManage, pagination.page, pagination.limit, statusFilter, searchTerm]);
 
   useEffect(() => {
     checkAuth();
   }, [checkAuth]);
 
   useEffect(() => {
-    if (admin) fetchVendors();
-  }, [admin, fetchVendors]);
+    if (admin && canManage) fetchVendors();
+    else if (admin && !canManage) setIsLoadingVendors(false);
+  }, [admin, canManage, fetchVendors]);
 
   const handleSearch = (value: string) => {
     setSearchTerm(value);
@@ -401,6 +406,14 @@ export default function VendorsPage() {
   }
 
   if (!admin) return null;
+
+  if (!canManage) {
+    return (
+      <SidebarLayout>
+        <ForbiddenPanel permission="manage_vendors" />
+      </SidebarLayout>
+    );
+  }
 
   return (
     <SidebarLayout>

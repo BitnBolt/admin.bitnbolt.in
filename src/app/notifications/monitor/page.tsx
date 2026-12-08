@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import SidebarLayout from '../../sidebar-layout';
+import { canManageNotifications } from '@/lib/admin-permissions';
+import ForbiddenPanel from '@/components/ForbiddenPanel';
 
 type Admin = {
   id: string;
@@ -46,14 +48,6 @@ const SEVERITY_CLASS: Record<string, string> = {
   critical: 'text-red-900 font-semibold',
 };
 
-function canManage(admin: Admin | null) {
-  if (!admin) return false;
-  return (
-    admin.role === 'super_admin' ||
-    admin.permissions?.includes('manage_notifications') ||
-    admin.permissions?.includes('manage_settings')
-  );
-}
 
 export default function NotificationMonitorPage() {
   const router = useRouter();
@@ -111,11 +105,7 @@ export default function NotificationMonitorPage() {
         }
         const session = await sessionRes.json();
         setAdmin(session.data.admin);
-        if (
-          session.data.admin.role === 'super_admin' ||
-          session.data.admin.permissions?.includes('manage_notifications') ||
-          session.data.admin.permissions?.includes('manage_settings')
-        ) {
+        if (canManageNotifications(session.data.admin)) {
           await loadLogs();
         }
       } catch {
@@ -127,12 +117,12 @@ export default function NotificationMonitorPage() {
   }, [backend, loadLogs, router]);
 
   useEffect(() => {
-    if (!canManage(admin)) return;
+    if (!canManageNotifications(admin)) return;
     void loadLogs();
   }, [admin, domainFilter, statusFilter, loadLogs]);
 
   useEffect(() => {
-    if (!canManage(admin) || !backend) return;
+    if (!canManageNotifications(admin) || !backend) return;
 
     const token = localStorage.getItem('adminToken');
     if (!token) return;
@@ -199,16 +189,10 @@ export default function NotificationMonitorPage() {
     );
   }
 
-  if (!canManage(admin)) {
+  if (!canManageNotifications(admin)) {
     return (
       <SidebarLayout>
-        <div className="bg-white rounded-lg shadow p-6">
-          <h1 className="text-xl font-semibold text-gray-900">Live monitor</h1>
-          <p className="mt-2 text-sm text-gray-600">
-            Needs <code className="bg-gray-100 px-1 rounded">manage_notifications</code> (or
-            settings / super admin).
-          </p>
-        </div>
+        <ForbiddenPanel permission="manage_notifications" />
       </SidebarLayout>
     );
   }

@@ -4,12 +4,16 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import SidebarLayout from '../sidebar-layout';
+import ForbiddenPanel from '@/components/ForbiddenPanel';
 import { downloadCsvFromApi } from '@/lib/download-csv';
+import { canManagePayments } from '@/lib/admin-permissions';
 
 type AdminSession = {
   id: string;
   email: string;
   admin_name: string;
+  role: string;
+  permissions: string[];
 };
 
 type PaymentSummary = {
@@ -55,8 +59,10 @@ export default function PaymentsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [exporting, setExporting] = useState(false);
+  const canManage = useMemo(() => canManagePayments(admin), [admin]);
 
   const handleExport = async () => {
+    if (!canManage) return;
     setExporting(true);
     setError(null);
     try {
@@ -119,7 +125,10 @@ export default function PaymentsPage() {
 
   useEffect(() => {
     const fetchPayments = async () => {
-      if (!admin) return;
+      if (!admin || !canManage) {
+        if (admin && !canManage) setLoading(false);
+        return;
+      }
       setLoading(true);
       setError(null);
       try {
@@ -143,7 +152,7 @@ export default function PaymentsPage() {
     };
     fetchPayments();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [admin]);
+  }, [admin, canManage]);
 
   const filteredPayments = payments.filter((payment) => {
     if (filter === 'all') return true;
@@ -164,6 +173,14 @@ export default function PaymentsPage() {
 
   if (!admin) {
     return null;
+  }
+
+  if (!canManage) {
+    return (
+      <SidebarLayout>
+        <ForbiddenPanel permission="manage_payments" />
+      </SidebarLayout>
+    );
   }
 
   return (

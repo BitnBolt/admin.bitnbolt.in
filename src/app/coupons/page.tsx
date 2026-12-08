@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import SidebarLayout from '../sidebar-layout';
+import { canManageSettings } from '@/lib/admin-permissions';
+import ForbiddenPanel from '@/components/ForbiddenPanel';
 
 type AdminSession = {
   id: string;
@@ -44,10 +46,7 @@ export default function CouponsPage() {
     expiresAt: '',
   });
 
-  const canManage = useMemo(() => {
-    if (!admin) return false;
-    return admin.role === 'super_admin' || admin.permissions?.includes('manage_settings');
-  }, [admin]);
+  const canManage = useMemo(() => canManageSettings(admin), [admin]);
 
   useEffect(() => {
     const checkSession = async () => {
@@ -158,10 +157,7 @@ export default function CouponsPage() {
   if (!canManage) {
     return (
       <SidebarLayout>
-        <div className="bg-white rounded-lg shadow p-8 text-center text-gray-600">
-          You need the <code className="text-sm bg-gray-100 px-1 rounded">manage_settings</code> permission
-          to manage coupons.
-        </div>
+        <ForbiddenPanel permission="manage_settings" />
       </SidebarLayout>
     );
   }

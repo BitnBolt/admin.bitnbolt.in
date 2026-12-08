@@ -1,9 +1,11 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import SidebarLayout from '../../sidebar-layout';
+import ForbiddenPanel from '@/components/ForbiddenPanel';
+import { canManageAdmins } from '@/lib/admin-permissions';
 
 interface Admin {
   id: string;
@@ -31,6 +33,7 @@ export default function AddAdminPage() {
   });
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+  const canManage = useMemo(() => canManageAdmins(admin), [admin]);
 
   const checkAuth = async () => {
     const token = localStorage.getItem('adminToken');
@@ -49,10 +52,6 @@ export default function AddAdminPage() {
       if (response.ok) {
         const data = await response.json();
         setAdmin(data.data.admin);
-        // Check if admin is super_admin
-        if (data.data.admin.role !== 'super_admin') {
-          setError('Only super admins can access this page');
-        }
       } else {
         localStorage.removeItem('adminToken');
         router.push('/auth/signin');
@@ -135,15 +134,10 @@ export default function AddAdminPage() {
     return null;
   }
 
-  if (admin.role !== 'super_admin') {
+  if (!canManage) {
     return (
       <SidebarLayout>
-        <div className="min-h-screen flex items-center justify-center">
-          <div className="text-center">
-            <h1 className="text-2xl font-bold text-red-600 mb-4">Access Denied</h1>
-            <p className="text-gray-600">Only super admins can access this page.</p>
-          </div>
-        </div>
+        <ForbiddenPanel permission="manage_admins" />
       </SidebarLayout>
     );
   }
