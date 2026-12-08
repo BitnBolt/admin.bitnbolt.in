@@ -9,6 +9,8 @@ type AdminSession = {
   id: string;
   email: string;
   admin_name: string;
+  role: string;
+  permissions: string[];
 };
 
 type OrderItem = {
@@ -55,7 +57,16 @@ type Pagination = {
   pages: number;
 };
 
-const STATUS_FILTERS = ['all', 'pending', 'confirmed', 'processing', 'shipped', 'delivered', 'cancelled'];
+const STATUS_FILTERS = [
+  'all',
+  'pending',
+  'confirmed',
+  'processing',
+  'shipped',
+  'delivered',
+  'cancelled',
+  'returned',
+];
 const PAYMENT_FILTERS = ['all', 'paid', 'pending', 'failed', 'refunded'];
 
 export default function OrdersPage() {
@@ -97,6 +108,13 @@ function OrdersPageInner() {
     []
   );
 
+  const canManage = useMemo(() => {
+    if (!admin) return false;
+    return admin.role === 'super_admin' || admin.permissions?.includes('manage_orders');
+  }, [admin]);
+
+  const [exporting, setExporting] = useState(false);
+
   useEffect(() => {
     const checkSession = async () => {
       const token = localStorage.getItem('adminToken');
@@ -129,7 +147,7 @@ function OrdersPageInner() {
   }, [router]);
 
   const fetchOrders = async (page = 1) => {
-    if (!admin) return;
+    if (!admin || !canManage) return;
     setLoading(true);
     setError(null);
     try {
@@ -149,7 +167,8 @@ function OrdersPageInner() {
         },
       });
       if (!response.ok) {
-        throw new Error('Failed to fetch orders');
+        const data = await response.json().catch(() => ({}));
+        throw new Error(data.message || 'Failed to fetch orders');
       }
       const data = await response.json();
       setOrders(data.orders || []);
@@ -162,15 +181,53 @@ function OrdersPageInner() {
   };
 
   useEffect(() => {
-    if (admin) {
+    if (admin && canManage) {
       fetchOrders(1);
+    } else if (admin && !canManage) {
+      setLoading(false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [admin, statusFilter, paymentFilter, vendorIdFilter]);
+  }, [admin, canManage, statusFilter, paymentFilter, vendorIdFilter]);
 
   const handleSearch = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     fetchOrders(1);
+  };
+
+  const handleExport = async () => {
+    if (!canManage) return;
+    setExporting(true);
+    setError(null);
+    try {
+      const token = localStorage.getItem('adminToken');
+      const params = new URLSearchParams();
+      if (statusFilter !== 'all') params.append('status', statusFilter);
+      if (paymentFilter !== 'all') params.append('paymentStatus', paymentFilter);
+      if (search) params.append('query', search);
+      if (vendorIdFilter) params.append('vendorId', vendorIdFilter);
+
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/admin/orders/export?${params.toString()}`,
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}));
+        throw new Error(data.message || 'Export failed');
+      }
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = `orders-${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Export failed');
+    } finally {
+      setExporting(false);
+    }
   };
 
   if (authLoading) {
@@ -183,6 +240,17 @@ function OrdersPageInner() {
 
   if (!admin) {
     return null;
+  }
+
+  if (!canManage) {
+    return (
+      <SidebarLayout>
+        <div className="bg-white rounded-lg shadow p-8 text-center text-gray-600">
+          You need the <code className="text-sm bg-gray-100 px-1 rounded">manage_orders</code> permission
+          to manage orders.
+        </div>
+      </SidebarLayout>
+    );
   }
 
   return (
@@ -227,8 +295,13 @@ function OrdersPageInner() {
                 </option>
               ))}
             </select>
-            <button className="bg-red-600 text-white px-4 py-2 rounded-md hover:bg-red-700 transition-colors duration-200">
-              Export
+            <button
+              type="button"
+              onClick={handleExport}
+              disabled={exporting}
+              className="bg-red-600 text-white px-4 py-2 rounded-md hover:bg-red-700 transition-colors duration-200 disabled:opacity-50"
+            >
+              {exporting ? 'Exporting…' : 'Export'}
             </button>
           </div>
         </div>
@@ -322,7 +395,12 @@ function OrdersPageInner() {
                               </p>
                             </Td>
                             <Td>
-                              <button className="text-red-600 hover:text-red-900 text-sm font-medium">View</button>
+                              <Link
+                                href={`/orders/${order.orderId}`}
+                                className="text-red-600 hover:text-red-900 text-sm font-medium"
+                              >
+                                View
+                              </Link>
                             </Td>
                           </tr>
                         );
@@ -395,6 +473,8 @@ function statusClass(status: string) {
       return 'bg-purple-100 text-purple-800';
     case 'cancelled':
       return 'bg-red-100 text-red-800';
+    case 'returned':
+      return 'bg-orange-100 text-orange-800';
     case 'pending':
       return 'bg-yellow-100 text-yellow-800';
     default:

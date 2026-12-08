@@ -32,6 +32,8 @@ type NavLink = {
   icon: ReactNode;
   label: string;
   isActive: (pathname: string) => boolean;
+  permission?: string;
+  superAdminOnly?: boolean;
 };
 
 type NavGroup = {
@@ -40,6 +42,7 @@ type NavGroup = {
   icon: ReactNode;
   label: string;
   isActive: (pathname: string) => boolean;
+  permission?: string;
   children: Array<{
     href: string;
     icon: ReactNode;
@@ -64,6 +67,7 @@ const navItems: NavItem[] = [
     icon: <FaShieldAlt size={18} />,
     label: "Admins",
     isActive: (pathname) => pathname.startsWith("/admins"),
+    superAdminOnly: true,
   },
   {
     kind: "link",
@@ -71,6 +75,7 @@ const navItems: NavItem[] = [
     icon: <FaUsers size={18} />,
     label: "Users",
     isActive: (pathname) => pathname.startsWith("/users"),
+    permission: "manage_users",
   },
   {
     kind: "link",
@@ -78,6 +83,7 @@ const navItems: NavItem[] = [
     icon: <FaBuilding size={18} />,
     label: "Vendors",
     isActive: (pathname) => pathname.startsWith("/vendors"),
+    permission: "manage_vendors",
   },
   {
     kind: "link",
@@ -85,6 +91,7 @@ const navItems: NavItem[] = [
     icon: <FaBoxOpen size={18} />,
     label: "Products",
     isActive: (pathname) => pathname.startsWith("/products"),
+    permission: "manage_products",
   },
   {
     kind: "group",
@@ -92,6 +99,7 @@ const navItems: NavItem[] = [
     icon: <FaBriefcase size={18} />,
     label: "Career",
     isActive: (pathname) => pathname.startsWith("/career"),
+    permission: "manage_careers",
     children: [
       {
         href: "/career/jobs",
@@ -121,6 +129,7 @@ const navItems: NavItem[] = [
     icon: <FaBell size={18} />,
     label: "Notifications",
     isActive: (pathname) => pathname.startsWith("/notifications"),
+    permission: "manage_notifications",
     children: [
       {
         href: "/notifications/monitor",
@@ -142,6 +151,7 @@ const navItems: NavItem[] = [
     icon: <FaShoppingBag size={18} />,
     label: "Orders",
     isActive: (pathname) => pathname.startsWith("/orders"),
+    permission: "manage_orders",
   },
   {
     kind: "link",
@@ -149,6 +159,7 @@ const navItems: NavItem[] = [
     icon: <FaChartBar size={18} />,
     label: "Analytics",
     isActive: (pathname) => pathname.startsWith("/analytics"),
+    permission: "view_analytics",
   },
   {
     kind: "link",
@@ -156,6 +167,7 @@ const navItems: NavItem[] = [
     icon: <FaCreditCard size={18} />,
     label: "Payments",
     isActive: (pathname) => pathname.startsWith("/payments"),
+    permission: "manage_payments",
   },
   {
     kind: "link",
@@ -170,8 +182,23 @@ const navItems: NavItem[] = [
     icon: <FaCog size={18} />,
     label: "Settings",
     isActive: (pathname) => pathname.startsWith("/settings"),
+    permission: "manage_settings",
   },
 ];
+
+function canSeeNavItem(admin: Admin | null, item: NavItem): boolean {
+  if (!admin) return false;
+  if (admin.role === "super_admin") return true;
+  if (item.kind === "link" && item.superAdminOnly) return false;
+  if (!item.permission) return true;
+  if (item.permission === "manage_notifications") {
+    return (
+      admin.permissions?.includes("manage_notifications") ||
+      admin.permissions?.includes("manage_settings")
+    );
+  }
+  return admin.permissions?.includes(item.permission) ?? false;
+}
 
 function resolvePageTitle(pathname: string): string {
   for (const item of navItems) {
@@ -293,7 +320,7 @@ export default function SidebarLayout({ children }: { children: React.ReactNode 
           <span className="text-xl font-bold tracking-wide">BitnBolt Admin</span>
         </div>
         <nav className="flex flex-col gap-1 flex-1 overflow-y-auto">
-          {navItems.map((item) => {
+          {navItems.filter((item) => canSeeNavItem(admin, item)).map((item) => {
             if (item.kind === "link") {
               return (
                 <SidebarLink
