@@ -26,6 +26,7 @@ import {
   FaRobot,
   FaHistory,
   FaInbox,
+  FaTruck,
 } from "react-icons/fa";
 import {
   canManageNotifications,
@@ -160,6 +161,14 @@ const navItems: NavItem[] = [
     icon: <FaShoppingBag size={18} />,
     label: "Orders",
     isActive: (pathname) => pathname.startsWith("/orders"),
+    permission: "manage_orders",
+  },
+  {
+    kind: "link",
+    href: "/delivery",
+    icon: <FaTruck size={18} />,
+    label: "Delivery",
+    isActive: (pathname) => pathname.startsWith("/delivery"),
     permission: "manage_orders",
   },
   {
