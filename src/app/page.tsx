@@ -1,253 +1,390 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import SidebarLayout from './sidebar-layout';
 
-interface Admin {
+type Admin = {
   id: string;
   email: string;
   admin_name: string;
   role: string;
   permissions: string[];
-  profileImage?: string;
-  isActive: boolean;
-  lastLogin?: string;
-  createdAt: string;
-  updatedAt: string;
-}
+};
 
-interface DashboardStats {
+type DashboardKpis = {
   totalUsers: number;
-  totalVendors: number;
-  activeVendors: number;
-  pendingVendors: number;
-  suspendedVendors: number;
+  totalProducts: number;
   totalOrders: number;
-  totalRevenue: number;
-}
+  vendors: {
+    total: number;
+    active: number;
+    pending: number;
+    suspended: number;
+  };
+  period30d: {
+    orders: number;
+    gmv: number;
+    paidOrders: number;
+    paidRevenue: number;
+  };
+  ordersByStatus: Record<string, number>;
+  attention: {
+    pendingVendors: number;
+    openTickets: number;
+    pendingOrders: number;
+    pendingCancellations: number;
+    pendingReturns: number;
+  };
+};
+
+type RecentOrder = {
+  orderId: string;
+  status: string;
+  totalAmount: number;
+  paymentStatus?: string;
+  createdAt: string;
+};
+
+const emptyKpis: DashboardKpis = {
+  totalUsers: 0,
+  totalProducts: 0,
+  totalOrders: 0,
+  vendors: { total: 0, active: 0, pending: 0, suspended: 0 },
+  period30d: { orders: 0, gmv: 0, paidOrders: 0, paidRevenue: 0 },
+  ordersByStatus: {},
+  attention: {
+    pendingVendors: 0,
+    openTickets: 0,
+    pendingOrders: 0,
+    pendingCancellations: 0,
+    pendingReturns: 0,
+  },
+};
 
 export default function AdminDashboard() {
   const router = useRouter();
   const [admin, setAdmin] = useState<Admin | null>(null);
-  const [stats, setStats] = useState<DashboardStats>({
-    totalUsers: 0,
-    totalVendors: 0,
-    activeVendors: 0,
-    pendingVendors: 0,
-    suspendedVendors: 0,
-    totalOrders: 0,
-    totalRevenue: 0
-  });
+  const [kpis, setKpis] = useState<DashboardKpis>(emptyKpis);
+  const [recentOrders, setRecentOrders] = useState<RecentOrder[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [statsLoading, setStatsLoading] = useState(false);
+  const [statsError, setStatsError] = useState<string | null>(null);
 
-  const checkAuth = async () => {
-    const token = localStorage.getItem('adminToken');
-    if (!token) {
-      router.push('/auth/signin');
-      return;
-    }
+  const money = useMemo(
+    () =>
+      new Intl.NumberFormat('en-IN', {
+        style: 'currency',
+        currency: 'INR',
+        maximumFractionDigits: 0,
+      }),
+    []
+  );
 
-    try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/admin/session`, {
-        headers: {
-          'Authorization': `Bearer ${token}`,
-        },
-      });
+  useEffect(() => {
+    const checkAuth = async () => {
+      const token = localStorage.getItem('adminToken');
+      if (!token) {
+        router.push('/auth/signin');
+        return;
+      }
 
-      if (response.ok) {
+      try {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/admin/session`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+
+        if (!response.ok) {
+          localStorage.removeItem('adminToken');
+          router.push('/auth/signin');
+          return;
+        }
+
         const data = await response.json();
         setAdmin(data.data.admin);
-      } else {
+      } catch (error) {
+        console.error('Auth check failed:', error);
         localStorage.removeItem('adminToken');
         router.push('/auth/signin');
+      } finally {
+        setIsLoading(false);
       }
-    } catch (error) {
-      console.error('Auth check failed:', error);
-      localStorage.removeItem('adminToken');
-      router.push('/auth/signin');
-    } finally {
-      setIsLoading(false);
-    }
-  };
+    };
 
-  useEffect(() => {
-    checkAuth();
-  }, [checkAuth]);
+    void checkAuth();
+  }, [router]);
 
-  useEffect(() => {
-    if (admin) {
-      fetchDashboardStats();
-    }
-  }, [admin]);
-
-  const fetchDashboardStats = async () => {
+  const fetchDashboard = useCallback(async () => {
+    setStatsLoading(true);
+    setStatsError(null);
     try {
       const token = localStorage.getItem('adminToken');
-      const headers = { Authorization: `Bearer ${token}` };
-      const base = process.env.NEXT_PUBLIC_BACKEND_URL;
-
-      const [vendorsRes, analyticsRes] = await Promise.all([
-        fetch(`${base}/api/admin/vendors/list?limit=1`, { headers }),
-        fetch(`${base}/api/admin/analytics/summary?range=30d`, { headers }),
-      ]);
-
-      let next: DashboardStats = { ...stats };
-
-      if (vendorsRes.ok) {
-        const vendorsData = await vendorsRes.json();
-        if (vendorsData.success) {
-          const vendorStats = vendorsData.data.stats;
-          next = {
-            ...next,
-            totalVendors: vendorStats.total || 0,
-            activeVendors: vendorStats.approved || 0,
-            pendingVendors: vendorStats.pending || 0,
-            suspendedVendors: vendorStats.suspended || 0,
-          };
-        }
-      }
-
-      if (analyticsRes.ok) {
-        const analyticsData = await analyticsRes.json();
-        if (analyticsData.success && analyticsData.summary) {
-          next = {
-            ...next,
-            totalUsers: analyticsData.summary.totalUsers || 0,
-            totalOrders: analyticsData.summary.totalOrders || 0,
-            totalRevenue: analyticsData.summary.totalRevenue || 0,
-          };
-        }
-      }
-
-      setStats(next);
+      const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/admin/dashboard`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.message || 'Failed to load dashboard');
+      setKpis(data.kpis || emptyKpis);
+      setRecentOrders(data.recentOrders || []);
     } catch (error) {
-      console.error('Failed to fetch dashboard stats:', error);
+      setStatsError(error instanceof Error ? error.message : 'Failed to load dashboard');
+    } finally {
+      setStatsLoading(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    if (admin) void fetchDashboard();
+  }, [admin, fetchDashboard]);
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-red-600"></div>
+      <div className="flex min-h-screen items-center justify-center">
+        <div className="h-12 w-12 animate-spin rounded-full border-b-2 border-red-600" />
       </div>
     );
   }
 
-  if (!admin) {
-    return null;
-  }
+  if (!admin) return null;
+
+  const attentionItems = [
+    {
+      label: 'Vendors awaiting approval',
+      count: kpis.attention.pendingVendors,
+      href: '/vendors',
+    },
+    {
+      label: 'Open support tickets',
+      count: kpis.attention.openTickets,
+      href: '/support',
+    },
+    {
+      label: 'Pending orders',
+      count: kpis.attention.pendingOrders,
+      href: '/orders',
+    },
+    {
+      label: 'Cancellation requests',
+      count: kpis.attention.pendingCancellations,
+      href: '/orders',
+    },
+    {
+      label: 'Return requests',
+      count: kpis.attention.pendingReturns,
+      href: '/orders',
+    },
+  ].filter((item) => item.count > 0);
 
   return (
     <SidebarLayout>
       <div className="space-y-6">
-        {/* Welcome Section */}
-        <div className="bg-white rounded-lg shadow p-6">
-          <h1 className="text-2xl font-bold text-gray-900 mb-2">Welcome back, {admin.admin_name}!</h1>
-          <p className="text-gray-600">Here&apos;s what&apos;s happening with your platform today.</p>
-        </div>
-
-        {/* Stats Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          <div className="bg-white overflow-hidden shadow rounded-lg">
-            <div className="p-5">
-              <div className="flex items-center">
-                <div className="flex-shrink-0">
-                  <div className="w-8 h-8 bg-blue-500 rounded-md flex items-center justify-center">
-                    <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z" />
-                    </svg>
-                  </div>
-                </div>
-                <div className="ml-5 w-0 flex-1">
-                  <dl>
-                    <dt className="text-sm font-medium text-gray-500 truncate">Total Users</dt>
-                    <dd className="text-lg font-medium text-gray-900">{stats.totalUsers.toLocaleString()}</dd>
-                  </dl>
-                </div>
-              </div>
+        <div className="rounded-lg bg-white p-6 shadow">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h1 className="mb-1 text-2xl font-bold text-gray-900">
+                Welcome back, {admin.admin_name}!
+              </h1>
+              <p className="text-gray-600">Live platform snapshot from MongoDB.</p>
             </div>
-          </div>
-
-          <div className="bg-white overflow-hidden shadow rounded-lg">
-            <div className="p-5">
-              <div className="flex items-center">
-                <div className="flex-shrink-0">
-                  <div className="w-8 h-8 bg-green-500 rounded-md flex items-center justify-center">
-                    <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-                    </svg>
-                  </div>
-                </div>
-                <div className="ml-5 w-0 flex-1">
-                  <dl>
-                    <dt className="text-sm font-medium text-gray-500 truncate">Active Vendors</dt>
-                    <dd className="text-lg font-medium text-gray-900">{stats.activeVendors.toLocaleString()}</dd>
-                  </dl>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="bg-white overflow-hidden shadow rounded-lg">
-            <div className="p-5">
-              <div className="flex items-center">
-                <div className="flex-shrink-0">
-                  <div className="w-8 h-8 bg-yellow-500 rounded-md flex items-center justify-center">
-                    <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
-                    </svg>
-                  </div>
-                </div>
-                <div className="ml-5 w-0 flex-1">
-                  <dl>
-                    <dt className="text-sm font-medium text-gray-500 truncate">Total Orders</dt>
-                    <dd className="text-lg font-medium text-gray-900">{stats.totalOrders.toLocaleString()}</dd>
-                  </dl>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="bg-white overflow-hidden shadow rounded-lg">
-            <div className="p-5">
-              <div className="flex items-center">
-                <div className="flex-shrink-0">
-                  <div className="w-8 h-8 bg-purple-500 rounded-md flex items-center justify-center">
-                    <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1" />
-                    </svg>
-                  </div>
-                </div>
-                <div className="ml-5 w-0 flex-1">
-                  <dl>
-                    <dt className="text-sm font-medium text-gray-500 truncate">Total Revenue</dt>
-                    <dd className="text-lg font-medium text-gray-900">₹{stats.totalRevenue.toLocaleString()}</dd>
-                  </dl>
-                </div>
-              </div>
-            </div>
+            <button
+              type="button"
+              onClick={() => fetchDashboard()}
+              disabled={statsLoading}
+              className="rounded-md border border-gray-300 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+            >
+              {statsLoading ? 'Refreshing…' : 'Refresh'}
+            </button>
           </div>
         </div>
 
-        {/* Quick links */}
-        <div className="bg-white shadow rounded-lg">
-          <div className="px-4 py-5 sm:p-6">
-            <h3 className="text-lg leading-6 font-medium text-gray-900 mb-4">Quick links</h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
-              <a href="/orders" className="rounded-lg border border-gray-200 px-4 py-3 hover:bg-gray-50">Orders</a>
-              <a href="/vendors" className="rounded-lg border border-gray-200 px-4 py-3 hover:bg-gray-50">Vendors</a>
-              <a href="/products" className="rounded-lg border border-gray-200 px-4 py-3 hover:bg-gray-50">Products</a>
-              <a href="/analytics" className="rounded-lg border border-gray-200 px-4 py-3 hover:bg-gray-50">Analytics (30d KPIs above)</a>
-            </div>
-            {stats.pendingVendors > 0 && (
-              <p className="mt-4 text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
-                {stats.pendingVendors} vendor{stats.pendingVendors === 1 ? '' : 's'} awaiting approval
-              </p>
+        {statsError && (
+          <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+            {statsError}
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
+          <KpiCard
+            title="Users"
+            value={kpis.totalUsers.toLocaleString('en-IN')}
+            subtitle="All registered buyers"
+            tone="blue"
+            loading={statsLoading}
+          />
+          <KpiCard
+            title="Active vendors"
+            value={kpis.vendors.active.toLocaleString('en-IN')}
+            subtitle={`${kpis.vendors.total} total · ${kpis.vendors.pending} pending`}
+            tone="green"
+            loading={statsLoading}
+          />
+          <KpiCard
+            title="Orders (30d)"
+            value={kpis.period30d.orders.toLocaleString('en-IN')}
+            subtitle={`${kpis.totalOrders.toLocaleString('en-IN')} lifetime`}
+            tone="amber"
+            loading={statsLoading}
+          />
+          <KpiCard
+            title="Paid revenue (30d)"
+            value={money.format(kpis.period30d.paidRevenue || 0)}
+            subtitle={`GMV ${money.format(kpis.period30d.gmv || 0)}`}
+            tone="violet"
+            loading={statsLoading}
+          />
+        </div>
+
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+          <div className="rounded-lg bg-white p-5 shadow lg:col-span-1">
+            <h2 className="mb-3 text-lg font-semibold text-gray-900">Catalog</h2>
+            <dl className="space-y-3 text-sm">
+              <Row label="Products" value={kpis.totalProducts.toLocaleString('en-IN')} />
+              <Row label="Suspended vendors" value={String(kpis.vendors.suspended)} />
+              <Row
+                label="Delivered orders"
+                value={String(kpis.ordersByStatus.delivered || 0)}
+              />
+              <Row
+                label="Cancelled orders"
+                value={String(kpis.ordersByStatus.cancelled || 0)}
+              />
+            </dl>
+          </div>
+
+          <div className="rounded-lg bg-white p-5 shadow lg:col-span-2">
+            <h2 className="mb-3 text-lg font-semibold text-gray-900">Needs attention</h2>
+            {statsLoading && attentionItems.length === 0 ? (
+              <p className="text-sm text-gray-500">Loading…</p>
+            ) : attentionItems.length === 0 ? (
+              <p className="text-sm text-emerald-700">No pending vendor, ticket, or order alerts.</p>
+            ) : (
+              <ul className="divide-y divide-gray-100">
+                {attentionItems.map((item) => (
+                  <li key={item.label} className="flex items-center justify-between py-2.5 text-sm">
+                    <span className="text-gray-700">{item.label}</span>
+                    <Link
+                      href={item.href}
+                      className="rounded-full bg-amber-50 px-2.5 py-0.5 font-medium text-amber-800 hover:bg-amber-100"
+                    >
+                      {item.count}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             )}
+          </div>
+        </div>
+
+        <div className="rounded-lg bg-white shadow">
+          <div className="flex items-center justify-between border-b border-gray-100 px-5 py-4">
+            <h2 className="text-lg font-semibold text-gray-900">Recent orders</h2>
+            <Link href="/orders" className="text-sm text-red-600 hover:underline">
+              View all
+            </Link>
+          </div>
+          {recentOrders.length === 0 ? (
+            <p className="px-5 py-8 text-sm text-gray-500">No orders yet.</p>
+          ) : (
+            <ul className="divide-y divide-gray-100">
+              {recentOrders.map((order) => (
+                <li key={order.orderId}>
+                  <Link
+                    href={`/orders/${encodeURIComponent(order.orderId)}`}
+                    className="flex flex-col gap-1 px-5 py-3 hover:bg-gray-50 sm:flex-row sm:items-center sm:justify-between"
+                  >
+                    <div>
+                      <p className="font-medium text-gray-900">{order.orderId}</p>
+                      <p className="text-xs text-gray-500">
+                        {order.status}
+                        {order.paymentStatus ? ` · pay ${order.paymentStatus}` : ''}
+                      </p>
+                    </div>
+                    <div className="text-sm text-gray-700 sm:text-right">
+                      <p>{money.format(order.totalAmount || 0)}</p>
+                      <p className="text-xs text-gray-500">
+                        {new Date(order.createdAt).toLocaleString('en-IN')}
+                      </p>
+                    </div>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+
+        <div className="rounded-lg bg-white p-5 shadow">
+          <h2 className="mb-3 text-lg font-semibold text-gray-900">Quick links</h2>
+          <div className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
+            <QuickLink href="/orders" label="Orders" />
+            <QuickLink href="/vendors" label="Vendors" />
+            <QuickLink href="/support" label="Support" />
+            <QuickLink href="/analytics" label="Analytics" />
+            <QuickLink href="/products" label="Products" />
+            <QuickLink href="/payouts" label="Payouts" />
+            <QuickLink href="/audit" label="Audit log" />
+            <QuickLink href="/settings" label="Settings" />
           </div>
         </div>
       </div>
     </SidebarLayout>
+  );
+}
+
+function KpiCard({
+  title,
+  value,
+  subtitle,
+  tone,
+  loading,
+}: {
+  title: string;
+  value: string;
+  subtitle: string;
+  tone: 'blue' | 'green' | 'amber' | 'violet';
+  loading?: boolean;
+}) {
+  const tones = {
+    blue: 'bg-blue-500',
+    green: 'bg-emerald-500',
+    amber: 'bg-amber-500',
+    violet: 'bg-violet-500',
+  };
+
+  return (
+    <div className="overflow-hidden rounded-lg bg-white shadow">
+      <div className="p-5">
+        <div className="flex items-start gap-4">
+          <div className={`mt-0.5 h-8 w-8 shrink-0 rounded-md ${tones[tone]}`} />
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-medium text-gray-500">{title}</p>
+            <p className="mt-1 text-xl font-semibold text-gray-900">
+              {loading ? '…' : value}
+            </p>
+            <p className="mt-1 text-xs text-gray-500">{subtitle}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Row({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex items-center justify-between">
+      <dt className="text-gray-500">{label}</dt>
+      <dd className="font-medium text-gray-900">{value}</dd>
+    </div>
+  );
+}
+
+function QuickLink({ href, label }: { href: string; label: string }) {
+  return (
+    <Link
+      href={href}
+      className="rounded-lg border border-gray-200 px-4 py-3 text-gray-800 hover:bg-gray-50"
+    >
+      {label}
+    </Link>
   );
 }
