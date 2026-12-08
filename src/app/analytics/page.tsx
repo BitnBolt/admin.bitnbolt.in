@@ -3,6 +3,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import SidebarLayout from '../sidebar-layout';
+import { downloadCsvClient } from '@/lib/download-csv';
 
 type AdminSession = {
   id: string;
@@ -160,6 +161,47 @@ export default function AnalyticsPage() {
     return null;
   }
 
+  const handleExport = () => {
+    const stamp = new Date().toISOString().slice(0, 10);
+    downloadCsvClient(
+      ['metric', 'value'],
+      [
+        ['range', range],
+        ['totalRevenue', summary.totalRevenue],
+        ['totalOrders', summary.totalOrders],
+        ['totalVendors', summary.totalVendors],
+        ['totalProducts', summary.totalProducts],
+        ['totalUsers', summary.totalUsers],
+        ...Object.entries(statusBreakdown).flatMap(([status, row]) => [
+          [`status.${status}.orders`, row.orders],
+          [`status.${status}.revenue`, row.revenue],
+        ]),
+      ],
+      `analytics-summary-${range}-${stamp}.csv`
+    );
+    if (revenueTrend.length) {
+      downloadCsvClient(
+        ['date', 'revenue', 'orders'],
+        revenueTrend.map((p) => [p.date, p.revenue, p.orders]),
+        `analytics-trend-${range}-${stamp}.csv`
+      );
+    }
+    if (topVendors.length) {
+      downloadCsvClient(
+        ['vendorId', 'shopName', 'email', 'revenue', 'orders'],
+        topVendors.map((v) => [v.vendorId, v.shopName || '', v.email || '', v.revenue, v.orders]),
+        `analytics-vendors-${range}-${stamp}.csv`
+      );
+    }
+    if (topProducts.length) {
+      downloadCsvClient(
+        ['productId', 'name', 'revenue', 'unitsSold'],
+        topProducts.map((p) => [p.productId, p.name || '', p.revenue, p.unitsSold]),
+        `analytics-products-${range}-${stamp}.csv`
+      );
+    }
+  };
+
   return (
     <SidebarLayout>
       <div className="space-y-6">
@@ -180,7 +222,12 @@ export default function AnalyticsPage() {
                 </option>
               ))}
             </select>
-            <button className="bg-red-600 text-white px-4 py-2 rounded-md hover:bg-red-700 transition-colors duration-200">
+            <button
+              type="button"
+              onClick={handleExport}
+              disabled={loading}
+              className="bg-red-600 text-white px-4 py-2 rounded-md hover:bg-red-700 transition-colors duration-200 disabled:opacity-60"
+            >
               Export Report
             </button>
           </div>

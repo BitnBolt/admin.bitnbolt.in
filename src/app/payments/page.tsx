@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import SidebarLayout from '../sidebar-layout';
+import { downloadCsvFromApi } from '@/lib/download-csv';
 
 type AdminSession = {
   id: string;
@@ -52,6 +53,27 @@ export default function PaymentsPage() {
   const [filter, setFilter] = useState('all');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [exporting, setExporting] = useState(false);
+
+  const handleExport = async () => {
+    setExporting(true);
+    setError(null);
+    try {
+      const params = new URLSearchParams();
+      if (filter === 'successful') params.append('paymentStatus', 'paid');
+      else if (filter === 'pending') params.append('paymentStatus', 'pending');
+      else if (filter === 'failed') params.append('paymentStatus', 'failed');
+      else if (filter === 'refunded') params.append('paymentStatus', 'refunded');
+      await downloadCsvFromApi(
+        `/api/admin/payments/export?${params.toString()}`,
+        `payments-${new Date().toISOString().slice(0, 10)}.csv`
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Export failed');
+    } finally {
+      setExporting(false);
+    }
+  };
 
   const currencyFormatter = useMemo(
     () =>
@@ -163,8 +185,13 @@ export default function PaymentsPage() {
               <option value="failed">Failed</option>
               <option value="refunded">Refunded</option>
             </select>
-            <button className="bg-red-600 text-white px-4 py-2 rounded-md hover:bg-red-700 transition-colors duration-200">
-              Export
+            <button
+              type="button"
+              onClick={handleExport}
+              disabled={exporting}
+              className="bg-red-600 text-white px-4 py-2 rounded-md hover:bg-red-700 transition-colors duration-200 disabled:opacity-60"
+            >
+              {exporting ? 'Exporting…' : 'Export CSV'}
             </button>
           </div>
         </div>

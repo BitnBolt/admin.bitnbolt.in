@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import SidebarLayout from '../sidebar-layout';
+import { downloadCsvFromApi } from '@/lib/download-csv';
 
 type AdminSession = {
   id: string;
@@ -49,8 +50,27 @@ export default function UsersPage() {
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [exporting, setExporting] = useState(false);
 
   const totalUsers = useMemo(() => stats.verified + stats.unverified, [stats]);
+
+  const handleExport = async () => {
+    setExporting(true);
+    setError(null);
+    try {
+      const params = new URLSearchParams();
+      if (statusFilter !== 'all') params.append('status', statusFilter);
+      if (search.trim()) params.append('query', search.trim());
+      await downloadCsvFromApi(
+        `/api/admin/users/export?${params.toString()}`,
+        `users-${new Date().toISOString().slice(0, 10)}.csv`
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Export failed');
+    } finally {
+      setExporting(false);
+    }
+  };
 
   useEffect(() => {
     const checkSession = async () => {
@@ -161,8 +181,13 @@ export default function UsersPage() {
                 </option>
               ))}
             </select>
-            <button className="bg-red-600 text-white px-4 py-2 rounded-md hover:bg-red-700 transition-colors duration-200">
-              Export
+            <button
+              type="button"
+              onClick={handleExport}
+              disabled={exporting}
+              className="bg-red-600 text-white px-4 py-2 rounded-md hover:bg-red-700 transition-colors duration-200 disabled:opacity-60"
+            >
+              {exporting ? 'Exporting…' : 'Export CSV'}
             </button>
           </div>
         </div>

@@ -4,6 +4,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import SidebarLayout from '../sidebar-layout';
+import { downloadCsvFromApi } from '@/lib/download-csv';
 
 type AdminSession = {
   id: string;
@@ -199,30 +200,15 @@ function OrdersPageInner() {
     setExporting(true);
     setError(null);
     try {
-      const token = localStorage.getItem('adminToken');
       const params = new URLSearchParams();
       if (statusFilter !== 'all') params.append('status', statusFilter);
       if (paymentFilter !== 'all') params.append('paymentStatus', paymentFilter);
       if (search) params.append('query', search);
       if (vendorIdFilter) params.append('vendorId', vendorIdFilter);
-
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/admin/orders/export?${params.toString()}`,
-        { headers: { Authorization: `Bearer ${token}` } }
+      await downloadCsvFromApi(
+        `/api/admin/orders/export?${params.toString()}`,
+        `orders-${new Date().toISOString().slice(0, 10)}.csv`
       );
-      if (!response.ok) {
-        const data = await response.json().catch(() => ({}));
-        throw new Error(data.message || 'Export failed');
-      }
-      const blob = await response.blob();
-      const url = URL.createObjectURL(blob);
-      const anchor = document.createElement('a');
-      anchor.href = url;
-      anchor.download = `orders-${new Date().toISOString().slice(0, 10)}.csv`;
-      document.body.appendChild(anchor);
-      anchor.click();
-      anchor.remove();
-      URL.revokeObjectURL(url);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Export failed');
     } finally {
