@@ -57,7 +57,8 @@ function ForgotPasswordContent() {
             try {
                 const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/admin/forgot-password/reset`, {
                     method: 'POST',
-                    credentials: 'include',headers:$3 {
+                    credentials: 'include',
+                    headers: {
                         'Content-Type': 'application/json',
                     },
                     body: JSON.stringify({ 
@@ -84,7 +85,8 @@ function ForgotPasswordContent() {
             try {
                 const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/admin/forgot-password/send-email`, {
                     method: 'POST',
-                    credentials: 'include',headers:$3 {
+                    credentials: 'include',
+                    headers: {
                         'Content-Type': 'application/json',
                     },
                     body: JSON.stringify({ email }),

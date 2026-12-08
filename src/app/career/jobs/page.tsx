@@ -92,7 +92,8 @@ export default function CareerJobsPage() {
     }
     try {
       const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/admin/session`, {
-        credentials: 'include',$3$2 { Authorization: `Bearer ${token}` },
+        credentials: 'include',
+        headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) {
         localStorage.removeItem('adminToken');
@@ -236,7 +237,8 @@ export default function CareerJobsPage() {
     const token = localStorage.getItem('adminToken');
     await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/admin/career/jobs/${job._id}`, {
       method: 'DELETE',
-      credentials: 'include',headers:$3 { Authorization: `Bearer ${token}` },
+      credentials: 'include',
+                    headers: { Authorization: `Bearer ${token}` },
     });
     fetchJobs();
   };

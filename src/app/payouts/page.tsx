@@ -93,7 +93,8 @@ export default function PayoutsPage() {
       }
       try {
         const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/admin/session`, {
-          credentials: 'include',$3$2 { Authorization: `Bearer ${token}` },
+          credentials: 'include',
+        headers: { Authorization: `Bearer ${token}` },
         });
         if (!response.ok) {
           localStorage.removeItem('adminToken');
@@ -120,10 +121,12 @@ export default function PayoutsPage() {
       const token = localStorage.getItem('adminToken');
       const [dueRes, listRes] = await Promise.all([
         fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/admin/payouts/due`, {
-          credentials: 'include',$3$2 { Authorization: `Bearer ${token}` },
+          credentials: 'include',
+        headers: { Authorization: `Bearer ${token}` },
         }),
         fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/admin/payouts?limit=30`, {
-          credentials: 'include',$3$2 { Authorization: `Bearer ${token}` },
+          credentials: 'include',
+        headers: { Authorization: `Bearer ${token}` },
         }),
       ]);
       const dueData = await dueRes.json();
@@ -164,7 +167,8 @@ export default function PayoutsPage() {
       const token = localStorage.getItem('adminToken');
       const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/admin/payouts`, {
         method: 'POST',
-        credentials: 'include',headers:$3 {
+        credentials: 'include',
+                    headers: {
           Authorization: `Bearer ${token}`,
           'Content-Type': 'application/json',
         },

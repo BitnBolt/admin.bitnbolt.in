@@ -124,7 +124,8 @@ function OrdersPageInner() {
       }
       try {
         const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/admin/session`, {
-          credentials: 'include',$3$2 {
+          credentials: 'include',
+        headers: {
             Authorization: `Bearer ${token}`,
           },
         });
@@ -162,7 +163,8 @@ function OrdersPageInner() {
       if (vendorIdFilter) params.append('vendorId', vendorIdFilter);
 
       const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/admin/orders/list?${params.toString()}`, {
-        credentials: 'include',$3$2 {
+        credentials: 'include',
+        headers: {
           Authorization: `Bearer ${token}`,
         },
       });

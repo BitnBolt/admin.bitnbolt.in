@@ -70,7 +70,8 @@ export default function SettingsPage() {
       }
       try {
         const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/admin/session`, {
-          credentials: 'include',$3$2 { Authorization: `Bearer ${token}` },
+          credentials: 'include',
+        headers: { Authorization: `Bearer ${token}` },
         });
         if (!response.ok) {
           localStorage.removeItem('adminToken');
@@ -96,7 +97,8 @@ export default function SettingsPage() {
     try {
       const token = localStorage.getItem('adminToken');
       const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/admin/settings`, {
-        credentials: 'include',$3$2 { Authorization: `Bearer ${token}` },
+        credentials: 'include',
+        headers: { Authorization: `Bearer ${token}` },
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.message || 'Failed to load settings');
@@ -122,7 +124,8 @@ export default function SettingsPage() {
       const token = localStorage.getItem('adminToken');
       const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/admin/settings`, {
         method: 'PUT',
-        credentials: 'include',headers:$3 {
+        credentials: 'include',
+                    headers: {
           Authorization: `Bearer ${token}`,
           'Content-Type': 'application/json',
         },

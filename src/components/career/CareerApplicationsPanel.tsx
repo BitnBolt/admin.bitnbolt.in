@@ -105,7 +105,8 @@ export function CareerApplicationsPanel({ scope }: { scope: ApplicationScope }) 
     }
     try {
       const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/admin/session`, {
-        credentials: 'include',$3$2 { Authorization: `Bearer ${token}` },
+        credentials: 'include',
+        headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) {
         localStorage.removeItem('adminToken');
@@ -126,7 +127,8 @@ export function CareerApplicationsPanel({ scope }: { scope: ApplicationScope }) 
     try {
       const token = localStorage.getItem('adminToken');
       const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/admin/career/cap`, {
-        credentials: 'include',$3$2 { Authorization: `Bearer ${token}` },
+        credentials: 'include',
+        headers: { Authorization: `Bearer ${token}` },
       });
       const data = await res.json();
       if (res.ok && data.success) {
@@ -145,7 +147,8 @@ export function CareerApplicationsPanel({ scope }: { scope: ApplicationScope }) 
       const next = !capOpen;
       const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/admin/career/cap`, {
         method: 'PUT',
-        credentials: 'include',headers:$3 {
+        credentials: 'include',
+                    headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
         },

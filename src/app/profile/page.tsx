@@ -47,7 +47,8 @@ export default function ProfilePage() {
 
     try {
       const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/admin/session`, {
-        credentials: 'include',$3$2 {
+        credentials: 'include',
+        headers: {
           'Authorization': `Bearer ${token}`,
         },
       });
@@ -101,7 +102,8 @@ export default function ProfilePage() {
       const token = localStorage.getItem('adminToken');
       const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/admin/profile`, {
         method: 'PUT',
-        credentials: 'include',headers:$3 {
+        credentials: 'include',
+                    headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`,
         },
@@ -162,7 +164,8 @@ export default function ProfilePage() {
           // Upload image first
           const imageResponse = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/admin/profile/image`, {
             method: 'POST',
-            credentials: 'include',headers:$3 {
+            credentials: 'include',
+                    headers: {
               'Authorization': `Bearer ${token}`,
               'Content-Type': 'application/json',
             },
@@ -196,7 +199,8 @@ export default function ProfilePage() {
       
       const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/admin/profile`, {
         method: 'PUT',
-        credentials: 'include',headers:$3 {
+        credentials: 'include',
+                    headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`,
         },

@@ -67,7 +67,8 @@ export default function AuditLogPage() {
       }
       try {
         const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/admin/session`, {
-          credentials: 'include',$3$2 { Authorization: `Bearer ${token}` },
+          credentials: 'include',
+        headers: { Authorization: `Bearer ${token}` },
         });
         if (!response.ok) {
           localStorage.removeItem('adminToken');

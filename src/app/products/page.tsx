@@ -126,7 +126,8 @@ function ProductsPageInner() {
 
     try {
       const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/admin/session`, {
-        credentials: 'include',$3$2 { Authorization: `Bearer ${token}` },
+        credentials: 'include',
+        headers: { Authorization: `Bearer ${token}` },
       });
 
       if (response.ok) {
@@ -231,7 +232,8 @@ function ProductsPageInner() {
       const token = localStorage.getItem('adminToken');
       const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/admin/products/pricing`, {
         method: 'PUT',
-        credentials: 'include',headers:$3 {
+        credentials: 'include',
+                    headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
         },
@@ -269,7 +271,8 @@ function ProductsPageInner() {
       const token = localStorage.getItem('adminToken');
       const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/admin/products/suspend`, {
         method: 'PUT',
-        credentials: 'include',headers:$3 {
+        credentials: 'include',
+                    headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
         },

@@ -43,7 +43,8 @@ export default function AdminCategoriesPage() {
       }
       try {
         const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/admin/session`, {
-          credentials: 'include',$3$2 { Authorization: `Bearer ${token}` },
+          credentials: 'include',
+        headers: { Authorization: `Bearer ${token}` },
         });
         if (!response.ok) {
           localStorage.removeItem('adminToken');
@@ -68,7 +69,8 @@ export default function AdminCategoriesPage() {
     try {
       const token = localStorage.getItem('adminToken');
       const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/admin/categories`, {
-        credentials: 'include',$3$2 { Authorization: `Bearer ${token}` },
+        credentials: 'include',
+        headers: { Authorization: `Bearer ${token}` },
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.message || 'Failed to load categories');
@@ -94,7 +96,8 @@ export default function AdminCategoriesPage() {
       const token = localStorage.getItem('adminToken');
       const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/admin/categories`, {
         method: 'POST',
-        credentials: 'include',headers:$3 {
+        credentials: 'include',
+                    headers: {
           Authorization: `Bearer ${token}`,
           'Content-Type': 'application/json',
         },
