@@ -38,40 +38,48 @@ export default function ProfilePage() {
   const [isUpdatingProfile, setIsUpdatingProfile] = useState(false);
 
 
-  const checkAuth = async () => {
-    const token = localStorage.getItem('adminToken');
-    if (!token) {
-      router.push('/auth/signin');
-      return;
-    }
-
-    try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/admin/session`, {
-        credentials: 'include',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-        },
-      });
-
-      if (response.ok) {
-        const data = await response.json();
-        setAdmin(data.data.admin);
-      } else {
-        localStorage.removeItem('adminToken');
-        router.push('/auth/signin');
-      }
-    } catch (error) {
-      console.error('Auth check failed:', error);
-      localStorage.removeItem('adminToken');
-      router.push('/auth/signin');
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
   useEffect(() => {
-    checkAuth();
-  }, [checkAuth]);
+    let cancelled = false;
+    const checkAuth = async () => {
+      const token = localStorage.getItem('adminToken');
+      if (!token) {
+        router.push('/auth/signin');
+        return;
+      }
+
+      try {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/admin/session`, {
+          credentials: 'include',
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+
+        if (cancelled) return;
+
+        if (response.ok) {
+          const data = await response.json();
+          setAdmin(data.data.admin);
+        } else {
+          localStorage.removeItem('adminToken');
+          router.push('/auth/signin');
+        }
+      } catch (error) {
+        console.error('Auth check failed:', error);
+        if (!cancelled) {
+          localStorage.removeItem('adminToken');
+          router.push('/auth/signin');
+        }
+      } finally {
+        if (!cancelled) setIsLoading(false);
+      }
+    };
+
+    void checkAuth();
+    return () => {
+      cancelled = true;
+    };
+  }, [router]);
 
   const handleChangePassword = async (e: React.FormEvent) => {
     e.preventDefault();
