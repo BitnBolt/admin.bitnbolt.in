@@ -329,9 +329,9 @@ export default function TelegramBotsPage() {
 
   return (
     <SidebarLayout>
-      <div className="space-y-6">
+      <div className="space-y-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Telegram bots</h1>
+          <h1 className="text-xl font-bold text-gray-900">Telegram bots</h1>
           <p className="text-sm text-gray-600 mt-1">
             Add BotFather tokens, then attach chat IDs with their own domain scopes. One bot can
             fan out to many chats.
@@ -351,9 +351,9 @@ export default function TelegramBotsPage() {
 
         <form
           onSubmit={createBot}
-          className="bg-white rounded-lg shadow p-4 sm:p-6 space-y-4"
+          className="bg-white rounded-lg shadow p-4 space-y-4"
         >
-          <h2 className="text-lg font-semibold text-gray-900">Add chatbot</h2>
+          <h2 className="text-base font-semibold text-gray-900">Add chatbot</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <label className="block text-sm">
               <span className="font-medium text-gray-700">Internal name</span>

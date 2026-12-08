@@ -8,8 +8,8 @@ export default function ForbiddenPanel({
   detail?: string;
 }) {
   return (
-    <div className="rounded-lg border border-amber-200 bg-amber-50 p-6 text-amber-950">
-      <h1 className="text-xl font-semibold">{title}</h1>
+    <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-amber-950">
+      <h1 className="text-lg font-semibold">{title}</h1>
       <p className="mt-2 text-sm text-amber-900/90">
         {detail ||
           (permission

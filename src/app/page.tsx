@@ -180,11 +180,11 @@ export default function AdminDashboard() {
 
   return (
     <SidebarLayout>
-      <div className="space-y-6">
-        <div className="rounded-lg bg-white p-6 shadow">
+      <div className="space-y-4">
+        <div className="rounded-lg bg-white p-4 shadow">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <h1 className="mb-1 text-2xl font-bold text-gray-900">
+              <h1 className="mb-1 text-xl font-bold text-gray-900">
                 Welcome back, {admin.admin_name}!
               </h1>
               <p className="text-gray-600">Live platform snapshot from MongoDB.</p>
@@ -206,7 +206,7 @@ export default function AdminDashboard() {
           </div>
         )}
 
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-4">
           <KpiCard
             title="Users"
             value={kpis.totalUsers.toLocaleString('en-IN')}
@@ -237,9 +237,9 @@ export default function AdminDashboard() {
           />
         </div>
 
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-          <div className="rounded-lg bg-white p-5 shadow lg:col-span-1">
-            <h2 className="mb-3 text-lg font-semibold text-gray-900">Catalog</h2>
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+          <div className="rounded-lg bg-white p-4 shadow lg:col-span-1">
+            <h2 className="mb-3 text-base font-semibold text-gray-900">Catalog</h2>
             <dl className="space-y-3 text-sm">
               <Row label="Products" value={kpis.totalProducts.toLocaleString('en-IN')} />
               <Row label="Suspended vendors" value={String(kpis.vendors.suspended)} />
@@ -254,8 +254,8 @@ export default function AdminDashboard() {
             </dl>
           </div>
 
-          <div className="rounded-lg bg-white p-5 shadow lg:col-span-2">
-            <h2 className="mb-3 text-lg font-semibold text-gray-900">Needs attention</h2>
+          <div className="rounded-lg bg-white p-4 shadow lg:col-span-2">
+            <h2 className="mb-3 text-base font-semibold text-gray-900">Needs attention</h2>
             {statsLoading && attentionItems.length === 0 ? (
               <p className="text-sm text-gray-500">Loading…</p>
             ) : attentionItems.length === 0 ? (
@@ -279,8 +279,8 @@ export default function AdminDashboard() {
         </div>
 
         <div className="rounded-lg bg-white shadow">
-          <div className="flex items-center justify-between border-b border-gray-100 px-5 py-4">
-            <h2 className="text-lg font-semibold text-gray-900">Recent orders</h2>
+          <div className="flex items-center justify-between border-b border-gray-100 px-4 py-3">
+            <h2 className="text-base font-semibold text-gray-900">Recent orders</h2>
             <Link href="/orders" className="text-sm text-red-600 hover:underline">
               View all
             </Link>
@@ -315,8 +315,8 @@ export default function AdminDashboard() {
           )}
         </div>
 
-        <div className="rounded-lg bg-white p-5 shadow">
-          <h2 className="mb-3 text-lg font-semibold text-gray-900">Quick links</h2>
+        <div className="rounded-lg bg-white p-4 shadow">
+          <h2 className="mb-3 text-base font-semibold text-gray-900">Quick links</h2>
           <div className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
             <QuickLink href="/orders" label="Orders" />
             <QuickLink href="/vendors" label="Vendors" />
@@ -356,15 +356,15 @@ function KpiCard({
 
   return (
     <div className="overflow-hidden rounded-lg bg-white shadow">
-      <div className="p-5">
-        <div className="flex items-start gap-4">
-          <div className={`mt-0.5 h-8 w-8 shrink-0 rounded-md ${tones[tone]}`} />
+      <div className="p-3.5">
+        <div className="flex items-start gap-3">
+          <div className={`mt-0.5 h-7 w-7 shrink-0 rounded-md ${tones[tone]}`} />
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-medium text-gray-500">{title}</p>
-            <p className="mt-1 text-xl font-semibold text-gray-900">
+            <p className="mt-0.5 text-xl font-semibold text-gray-900">
               {loading ? '…' : value}
             </p>
-            <p className="mt-1 text-xs text-gray-500">{subtitle}</p>
+            <p className="mt-0.5 text-xs text-gray-500">{subtitle}</p>
           </div>
         </div>
       </div>

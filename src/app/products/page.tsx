@@ -327,9 +327,9 @@ function ProductsPageInner() {
 
   return (
     <SidebarLayout>
-      <div className="space-y-6">
+      <div className="space-y-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Products</h1>
+          <h1 className="text-xl font-bold text-gray-900">Products</h1>
           <p className="text-sm text-gray-500 mt-1">
             Set margin and offers on top of vendor base price. Final must stay above base.
           </p>
@@ -353,9 +353,9 @@ function ProductsPageInner() {
             { label: 'Draft', value: stats.draft, color: 'text-yellow-700' },
             { label: 'Suspended', value: stats.suspended, color: 'text-red-700' },
           ].map((s) => (
-            <div key={s.label} className="bg-white rounded-lg shadow p-4">
+            <div key={s.label} className="bg-white rounded-lg shadow p-3.5">
               <p className="text-sm text-gray-500">{s.label}</p>
-              <p className={`text-2xl font-bold ${s.color}`}>{s.value}</p>
+              <p className={`text-xl font-bold ${s.color}`}>{s.value}</p>
             </div>
           ))}
         </div>

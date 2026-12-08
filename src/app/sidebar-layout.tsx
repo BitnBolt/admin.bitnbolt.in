@@ -541,7 +541,7 @@ export default function SidebarLayout({ children }: { children: React.ReactNode 
             )}
           </div>
         </header>
-        <main className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-3 sm:p-6 bg-gray-50">
+        <main className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-3 sm:p-4 bg-gray-50">
           {isLoading ? (
             <div className="flex items-center justify-center min-h-[40vh]">
               <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-red-600" />

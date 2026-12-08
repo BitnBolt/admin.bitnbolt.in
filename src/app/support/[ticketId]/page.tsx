@@ -166,7 +166,7 @@ export default function AdminSupportTicketPage() {
             </div>
           )}
 
-          <div className="bg-white rounded-lg border border-gray-200 p-5 space-y-2">
+          <div className="bg-white rounded-lg border border-gray-200 p-4 space-y-2">
             <div className="flex justify-between gap-3">
               <div>
                 <h1 className="text-xl font-bold">{ticket.subject}</h1>
@@ -196,7 +196,7 @@ export default function AdminSupportTicketPage() {
             )}
           </div>
 
-          <div className="bg-white rounded-lg border border-gray-200 p-5 space-y-3">
+          <div className="bg-white rounded-lg border border-gray-200 p-4 space-y-3">
             <h2 className="font-semibold">Conversation</h2>
             {(ticket.messages || []).map((msg, idx) => (
               <div key={msg._id || idx} className="rounded-lg bg-gray-50 p-3 text-sm">
@@ -225,7 +225,7 @@ export default function AdminSupportTicketPage() {
             </form>
           </div>
 
-          <div className="bg-white rounded-lg border border-gray-200 p-5 space-y-3">
+          <div className="bg-white rounded-lg border border-gray-200 p-4 space-y-3">
             <h2 className="font-semibold">Triage / resolve</h2>
             <div className="grid sm:grid-cols-2 gap-3">
               <div>

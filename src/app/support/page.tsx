@@ -110,10 +110,10 @@ export default function AdminSupportPage() {
 
   return (
     <SidebarLayout>
-    <div className="space-y-6">
+    <div className="space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Support / Disputes</h1>
+          <h1 className="text-xl font-bold text-gray-900">Support / Disputes</h1>
           <p className="text-sm text-gray-500">Buyer–seller tickets linked to marketplace orders</p>
         </div>
         <select

@@ -187,10 +187,10 @@ export default function PaymentsPage() {
 
   return (
     <SidebarLayout>
-      <div className="space-y-6">
+      <div className="space-y-4">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Payment Management</h1>
+            <h1 className="text-xl font-bold text-gray-900">Payment Management</h1>
             <p className="text-gray-500 text-sm">Track platform revenue and settlement health.</p>
           </div>
           <div className="flex gap-3">
@@ -229,14 +229,14 @@ export default function PaymentsPage() {
               <SummaryCard title="Refunded" value={currencyFormatter.format(summary.refunded)} tone="text-gray-600" />
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <div className="bg-white shadow rounded-lg p-6">
-                <h3 className="text-lg font-semibold text-gray-900 mb-4">Payment Mix</h3>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <div className="bg-white shadow rounded-lg p-4">
+                <h3 className="text-base font-semibold text-gray-900 mb-3">Payment Mix</h3>
                 <MixRow label="Prepaid" amount={summary.prepaid} total={summary.totalRevenue} color="bg-green-500" currencyFormatter={currencyFormatter} />
                 <MixRow label="Cash on Delivery" amount={summary.cod} total={summary.totalRevenue} color="bg-indigo-500" currencyFormatter={currencyFormatter} />
               </div>
-              <div className="bg-white shadow rounded-lg p-6">
-                <h3 className="text-lg font-semibold text-gray-900 mb-4">Status Snapshot</h3>
+              <div className="bg-white shadow rounded-lg p-4">
+                <h3 className="text-base font-semibold text-gray-900 mb-3">Status Snapshot</h3>
                 <div className="grid grid-cols-2 gap-4">
                   <HealthCard label="Success %" value={percentage(summary.successful, summary.totalRevenue)} helper="Successful / Total revenue" />
                   <HealthCard label="Pending %" value={percentage(summary.pending, summary.totalRevenue)} helper="Pending / Total revenue" />
@@ -247,8 +247,8 @@ export default function PaymentsPage() {
             </div>
 
             <div className="bg-white shadow rounded-lg">
-              <div className="px-4 py-5 sm:p-6">
-                <h3 className="text-lg leading-6 font-medium text-gray-900 mb-4">Recent Payments</h3>
+              <div className="px-4 py-3 sm:p-4">
+                <h3 className="text-base leading-6 font-medium text-gray-900 mb-3">Recent Payments</h3>
                 {filteredPayments.length === 0 ? (
                   <p className="text-sm text-gray-500 text-center py-6">No payments match this filter.</p>
                 ) : (
@@ -318,9 +318,9 @@ export default function PaymentsPage() {
 
 function SummaryCard({ title, value, tone }: { title: string; value: string; tone: string }) {
   return (
-    <div className="bg-white rounded-lg shadow p-4">
+    <div className="bg-white rounded-lg shadow p-3.5">
       <p className="text-xs uppercase text-gray-400 tracking-wide">{title}</p>
-      <p className={`text-2xl font-bold ${tone}`}>{value}</p>
+      <p className={`text-xl font-bold ${tone}`}>{value}</p>
     </div>
   );
 }

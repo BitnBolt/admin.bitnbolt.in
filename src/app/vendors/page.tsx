@@ -419,10 +419,10 @@ export default function VendorsPage() {
 
   return (
     <SidebarLayout>
-      <div className="space-y-6">
+      <div className="space-y-4">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center space-y-4 sm:space-y-0">
           <div>
-            <h1 className="text-xl sm:text-2xl font-bold text-gray-900">Vendor Management</h1>
+            <h1 className="text-xl font-bold text-gray-900">Vendor Management</h1>
             <p className="text-sm text-gray-500 mt-1">Approve sellers, inspect products, and track performance.</p>
           </div>
           <input
@@ -441,9 +441,9 @@ export default function VendorsPage() {
             { label: 'Pending', value: stats.pending, color: 'text-yellow-600' },
             { label: 'Suspended', value: stats.suspended, color: 'text-red-600' },
           ].map((s) => (
-            <div key={s.label} className="bg-white rounded-lg shadow p-4">
+            <div key={s.label} className="bg-white rounded-lg shadow p-3.5">
               <p className="text-sm text-gray-500">{s.label}</p>
-              <p className={`text-2xl font-bold ${s.color}`}>{s.value}</p>
+              <p className={`text-xl font-bold ${s.color}`}>{s.value}</p>
             </div>
           ))}
         </div>
@@ -470,8 +470,8 @@ export default function VendorsPage() {
         </div>
 
         <div className="bg-white shadow rounded-lg">
-          <div className="px-4 py-5 sm:p-6">
-            <h3 className="text-lg font-medium text-gray-900 mb-4">All Vendors</h3>
+          <div className="px-4 py-3 sm:p-4">
+            <h3 className="text-base font-medium text-gray-900 mb-3">All Vendors</h3>
             <div className="overflow-x-auto -mx-4 sm:mx-0">
               {isLoadingVendors ? (
                 <div className="flex justify-center items-center py-8">
@@ -937,11 +937,11 @@ export default function VendorsPage() {
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div className="rounded-lg border border-gray-200 p-4">
                       <p className="text-xs text-gray-500">Orders</p>
-                      <p className="text-2xl font-bold">{vendorDetail.orderStats.orderCount}</p>
+                      <p className="text-xl font-bold">{vendorDetail.orderStats.orderCount}</p>
                     </div>
                     <div className="rounded-lg border border-gray-200 p-4">
                       <p className="text-xs text-gray-500">Items sold</p>
-                      <p className="text-2xl font-bold">{vendorDetail.orderStats.itemsSold}</p>
+                      <p className="text-xl font-bold">{vendorDetail.orderStats.itemsSold}</p>
                     </div>
                     <div className="rounded-lg border border-gray-200 p-4">
                       <p className="text-xs text-gray-500">Vendor base total</p>

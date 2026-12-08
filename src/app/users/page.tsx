@@ -182,10 +182,10 @@ export default function UsersPage() {
 
   return (
     <SidebarLayout>
-      <div className="space-y-6">
+      <div className="space-y-4">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">User Management</h1>
+            <h1 className="text-xl font-bold text-gray-900">User Management</h1>
             <p className="text-gray-500 text-sm">Search, filter, and audit customer accounts.</p>
           </div>
           <div className="flex gap-3">
@@ -240,8 +240,8 @@ export default function UsersPage() {
             </div>
 
             <div className="bg-white shadow rounded-lg">
-              <div className="px-4 py-5 sm:p-6">
-                <h3 className="text-lg leading-6 font-medium text-gray-900 mb-4">Users</h3>
+              <div className="px-4 py-3 sm:p-4">
+                <h3 className="text-base leading-6 font-medium text-gray-900 mb-3">Users</h3>
                 {users.length === 0 ? (
                   <p className="text-sm text-gray-500 text-center py-6">No users match this filter.</p>
                 ) : (
@@ -313,9 +313,9 @@ export default function UsersPage() {
 
 function SummaryCard({ title, value, tone }: { title: string; value: string; tone: string }) {
   return (
-    <div className="bg-white rounded-lg shadow p-4">
+    <div className="bg-white rounded-lg shadow p-3.5">
       <p className="text-xs uppercase text-gray-400 tracking-wide">{title}</p>
-      <p className={`text-2xl font-bold ${tone}`}>{value}</p>
+      <p className={`text-xl font-bold ${tone}`}>{value}</p>
     </div>
   );
 }

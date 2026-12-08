@@ -273,10 +273,10 @@ export default function CareerJobsPage() {
 
   return (
     <SidebarLayout>
-      <div className="space-y-6">
+      <div className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Job postings</h1>
+            <h1 className="text-xl font-bold text-gray-900">Job postings</h1>
             <p className="text-sm text-gray-500 mt-1">
               Internship / trainee roles for career.bitnbolt.in. CAP content is fixed on the CAP
               page — review CAP applicants under{' '}
@@ -301,9 +301,9 @@ export default function CareerJobsPage() {
             { label: 'Draft', value: stats.draft },
             { label: 'Closed', value: stats.closed },
           ].map((s) => (
-            <div key={s.label} className="bg-white rounded-lg shadow p-4">
+            <div key={s.label} className="bg-white rounded-lg shadow p-3.5">
               <p className="text-sm text-gray-500">{s.label}</p>
-              <p className="text-2xl font-bold text-gray-900">{s.value}</p>
+              <p className="text-xl font-bold text-gray-900">{s.value}</p>
             </div>
           ))}
         </div>

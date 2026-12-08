@@ -208,7 +208,7 @@ export default function NotificationMonitorPage() {
       <div className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Notification monitor</h1>
+            <h1 className="text-xl font-bold text-gray-900">Notification monitor</h1>
             <p className="text-sm text-gray-600 mt-1">
               Real-time Telegram delivery log across all domains.
             </p>

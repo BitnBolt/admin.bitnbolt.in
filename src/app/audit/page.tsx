@@ -146,9 +146,9 @@ export default function AuditLogPage() {
 
   return (
     <SidebarLayout>
-      <div className="space-y-6">
+      <div className="space-y-4">
         <div>
-          <h1 className="text-2xl font-semibold text-slate-900">Audit log</h1>
+          <h1 className="text-xl font-semibold text-slate-900">Audit log</h1>
           <p className="mt-1 text-sm text-slate-600">
             Trail of admin actions on pricing, settings, vendors, orders, and more.
           </p>

@@ -222,10 +222,10 @@ export default function AnalyticsPage() {
 
   return (
     <SidebarLayout>
-      <div className="space-y-6">
+      <div className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Analytics Dashboard</h1>
+            <h1 className="text-xl font-bold text-gray-900">Analytics Dashboard</h1>
             <p className="text-gray-500 text-sm">Live KPIs across orders, vendors, and revenue</p>
           </div>
           <div className="flex items-center gap-3">
@@ -267,14 +267,14 @@ export default function AnalyticsPage() {
               <SummaryCard title="Users" value={summary.totalUsers.toLocaleString()} tone="text-amber-600" />
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              <div className="bg-white shadow rounded-lg p-6 lg:col-span-2">
-                <h3 className="text-lg font-semibold text-gray-900 mb-4">Revenue Trend</h3>
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+              <div className="bg-white shadow rounded-lg p-4 lg:col-span-2">
+                <h3 className="text-base font-semibold text-gray-900 mb-3">Revenue Trend</h3>
                 <TrendChart data={revenueTrend} currencyFormatter={currencyFormatter} />
               </div>
 
-              <div className="bg-white shadow rounded-lg p-6">
-                <h3 className="text-lg font-semibold text-gray-900 mb-4">Status Breakdown</h3>
+              <div className="bg-white shadow rounded-lg p-4">
+                <h3 className="text-base font-semibold text-gray-900 mb-3">Status Breakdown</h3>
                 <div className="space-y-4">
                   {Object.keys(statusBreakdown).length === 0 && (
                     <p className="text-sm text-gray-500">No orders for selected range.</p>
@@ -304,10 +304,10 @@ export default function AnalyticsPage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <div className="bg-white shadow rounded-lg p-6">
-                <div className="flex items-center justify-between mb-4">
-                  <h3 className="text-lg font-semibold text-gray-900">Top Vendors</h3>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <div className="bg-white shadow rounded-lg p-4">
+                <div className="flex items-center justify-between mb-3">
+                  <h3 className="text-base font-semibold text-gray-900">Top Vendors</h3>
                   <span className="text-xs text-gray-400 uppercase tracking-wide">
                     {topVendors.length} vendors
                   </span>
@@ -334,9 +334,9 @@ export default function AnalyticsPage() {
                 )}
               </div>
 
-              <div className="bg-white shadow rounded-lg p-6">
-                <div className="flex items-center justify-between mb-4">
-                  <h3 className="text-lg font-semibold text-gray-900">Top Products</h3>
+              <div className="bg-white shadow rounded-lg p-4">
+                <div className="flex items-center justify-between mb-3">
+                  <h3 className="text-base font-semibold text-gray-900">Top Products</h3>
                   <span className="text-xs text-gray-400 uppercase tracking-wide">{topProducts.length} items</span>
                 </div>
                 {topProducts.length === 0 ? (
@@ -367,9 +367,9 @@ export default function AnalyticsPage() {
 
 function SummaryCard({ title, value, tone }: { title: string; value: string; tone: string }) {
   return (
-    <div className="bg-white rounded-lg shadow p-4">
+    <div className="bg-white rounded-lg shadow p-3.5">
       <p className="text-xs uppercase text-gray-400 tracking-wide">{title}</p>
-      <p className={`text-2xl font-bold ${tone}`}>{value}</p>
+      <p className={`text-xl font-bold ${tone}`}>{value}</p>
     </div>
   );
 }

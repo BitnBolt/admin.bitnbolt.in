@@ -154,16 +154,16 @@ export default function AddAdminPage() {
 
   return (
     <SidebarLayout>
-      <div className="space-y-6">
+      <div className="space-y-4">
         {/* Header */}
         <div className="flex justify-between items-center">
-          <h1 className="text-2xl font-bold text-gray-900">Add New Admin</h1>
+          <h1 className="text-xl font-bold text-gray-900">Add New Admin</h1>
         </div>
         <div className="bg-white shadow rounded-lg">
-          <div className="px-4 py-5 sm:p-6">
-            <h3 className="text-lg leading-6 font-medium text-gray-900 mb-6">Create New Admin Account</h3>
+          <div className="px-4 py-3 sm:p-4">
+            <h3 className="text-base leading-6 font-medium text-gray-900 mb-4">Create New Admin Account</h3>
 
-            <form onSubmit={handleSubmit} className="space-y-6">
+            <form onSubmit={handleSubmit} className="space-y-4">
               {error && (
                 <div className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-md text-sm">
                   {error}

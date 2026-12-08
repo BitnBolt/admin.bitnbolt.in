@@ -169,9 +169,9 @@ export default function SettingsPage() {
 
   return (
     <SidebarLayout>
-    <div className="max-w-3xl space-y-6">
+    <div className="max-w-3xl space-y-4">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900">System Settings</h1>
+        <h1 className="text-xl font-bold text-gray-900">System Settings</h1>
         <p className="text-sm text-gray-500 mt-1">
           Live feature flags for storefront checkout, Cashfree mode, and maintenance.
         </p>
@@ -192,8 +192,8 @@ export default function SettingsPage() {
         <div className="text-gray-500">Loading settings...</div>
       ) : (
         <>
-          <section className="bg-white rounded-lg shadow border border-gray-200 p-6 space-y-4">
-            <h2 className="text-lg font-semibold text-gray-900">Maintenance</h2>
+          <section className="bg-white rounded-lg shadow border border-gray-200 p-4 space-y-4">
+            <h2 className="text-base font-semibold text-gray-900">Maintenance</h2>
             <label className="flex items-start gap-3 cursor-pointer">
               <input
                 type="checkbox"
@@ -224,8 +224,8 @@ export default function SettingsPage() {
             </div>
           </section>
 
-          <section className="bg-white rounded-lg shadow border border-gray-200 p-6 space-y-4">
-            <h2 className="text-lg font-semibold text-gray-900">Payments</h2>
+          <section className="bg-white rounded-lg shadow border border-gray-200 p-4 space-y-4">
+            <h2 className="text-base font-semibold text-gray-900">Payments</h2>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Cashfree mode</label>
               <select
@@ -268,8 +268,8 @@ export default function SettingsPage() {
             </label>
           </section>
 
-          <section className="bg-white rounded-lg shadow border border-gray-200 p-6 space-y-4">
-            <h2 className="text-lg font-semibold text-gray-900">Storefront &amp; vendors</h2>
+          <section className="bg-white rounded-lg shadow border border-gray-200 p-4 space-y-4">
+            <h2 className="text-base font-semibold text-gray-900">Storefront &amp; vendors</h2>
             <label className="flex items-center gap-3 cursor-pointer">
               <input
                 type="checkbox"

@@ -167,9 +167,9 @@ export default function CouponsPage() {
 
   return (
     <SidebarLayout>
-      <div className="space-y-6">
+      <div className="space-y-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Coupons</h1>
+          <h1 className="text-xl font-bold text-gray-900">Coupons</h1>
           <p className="text-sm text-gray-500">Create platform promo codes for checkout.</p>
         </div>
 
@@ -178,7 +178,7 @@ export default function CouponsPage() {
           <div className="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-lg">{message}</div>
         )}
 
-        <form onSubmit={createCoupon} className="bg-white rounded-lg shadow p-6 grid grid-cols-1 md:grid-cols-3 gap-4">
+        <form onSubmit={createCoupon} className="bg-white rounded-lg shadow p-4 grid grid-cols-1 md:grid-cols-3 gap-4">
           <input
             required
             value={form.code}

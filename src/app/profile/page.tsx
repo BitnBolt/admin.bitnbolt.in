@@ -263,10 +263,10 @@ export default function ProfilePage() {
 
   return (
     <SidebarLayout>
-      <div className="space-y-6">
+      <div className="space-y-4">
         {/* Header */}
         <div className="flex justify-between items-center">
-          <h1 className="text-2xl font-bold text-gray-900">Admin Profile</h1>
+          <h1 className="text-xl font-bold text-gray-900">Admin Profile</h1>
           <button 
             onClick={() => {
               setEditName(admin?.admin_name || '');
@@ -280,27 +280,27 @@ export default function ProfilePage() {
 
         {/* Profile Info */}
         <div className="bg-white shadow rounded-lg">
-          <div className="px-4 py-5 sm:p-6">
-            <div className="flex items-center space-x-6 mb-6">
-              <div className="h-24 w-24 bg-red-100 rounded-full flex items-center justify-center">
+          <div className="px-4 py-3 sm:p-4">
+            <div className="flex items-center space-x-4 mb-4">
+              <div className="h-20 w-20 bg-red-100 rounded-full flex items-center justify-center">
                 {admin.profileImage ? (
                   <Image 
                     src={admin.profileImage} 
                     alt="Profile" 
-                    className="h-24 w-24 rounded-full object-cover" 
-                    width={96}
-                    height={96}
+                    className="h-20 w-20 rounded-full object-cover" 
+                    width={80}
+                    height={80}
                     priority
                     unoptimized={admin.profileImage.startsWith('http')}
                   />
                 ) : (
-                  <span className="text-3xl font-bold text-red-600">
+                  <span className="text-2xl font-bold text-red-600">
                     {admin.admin_name.split(' ').map(n => n[0]).join('').toUpperCase()}
                   </span>
                 )}
               </div>
               <div>
-                <h2 className="text-2xl font-bold text-gray-900">{admin.admin_name}</h2>
+                <h2 className="text-xl font-bold text-gray-900">{admin.admin_name}</h2>
                 <p className="text-gray-600">{admin.email}</p>
                 <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${
                   admin.role === 'super_admin' 
@@ -312,9 +312,9 @@ export default function ProfilePage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-4">Personal Information</h3>
+                <h3 className="text-base font-semibold text-gray-900 mb-3">Personal Information</h3>
                 <div className="space-y-3">
                   <div>
                     <label className="block text-sm font-medium text-gray-700">Full Name</label>
@@ -342,7 +342,7 @@ export default function ProfilePage() {
               </div>
 
               <div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-4">Account Information</h3>
+                <h3 className="text-base font-semibold text-gray-900 mb-3">Account Information</h3>
                 <div className="space-y-3">
                   <div>
                     <label className="block text-sm font-medium text-gray-700">Account Created</label>
@@ -401,8 +401,8 @@ export default function ProfilePage() {
 
         {/* Quick Actions */}
         <div className="bg-white shadow rounded-lg">
-          <div className="px-4 py-5 sm:p-6">
-            <h3 className="text-lg font-semibold text-gray-900 mb-4">Quick Actions</h3>
+          <div className="px-4 py-3 sm:p-4">
+            <h3 className="text-base font-semibold text-gray-900 mb-3">Quick Actions</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
               <button 
                 onClick={() => {

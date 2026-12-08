@@ -179,9 +179,9 @@ export default function AdminCategoriesPage() {
 
   return (
     <SidebarLayout>
-    <div className="max-w-4xl space-y-6">
+    <div className="max-w-4xl space-y-4">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900">Category taxonomy</h1>
+        <h1 className="text-xl font-bold text-gray-900">Category taxonomy</h1>
         <p className="text-sm text-gray-500">
           Top-level categories and sub-categories used by vendor product forms and shop filters.
         </p>
@@ -198,7 +198,7 @@ export default function AdminCategoriesPage() {
         </div>
       )}
 
-      <div className="bg-white rounded-lg border border-gray-200 p-5 space-y-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-4 space-y-3">
         <h2 className="font-semibold text-gray-900">Add category</h2>
         <div className="grid sm:grid-cols-3 gap-3">
           <input

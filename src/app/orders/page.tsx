@@ -239,10 +239,10 @@ function OrdersPageInner() {
 
   return (
     <SidebarLayout>
-      <div className="space-y-6">
+      <div className="space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Order Management</h1>
+            <h1 className="text-xl font-bold text-gray-900">Order Management</h1>
             <p className="text-sm text-gray-500">Monitor orders across vendors and fulfillments.</p>
             {vendorIdFilter && (
               <div className="mt-3 inline-flex items-center gap-2 rounded-lg bg-blue-50 border border-blue-100 px-3 py-1.5 text-sm text-blue-800">
@@ -312,8 +312,8 @@ function OrdersPageInner() {
           <div className="bg-white rounded-lg shadow p-10 text-center text-gray-500">Loading orders...</div>
         ) : (
           <div className="bg-white shadow rounded-lg">
-            <div className="px-4 py-5 sm:p-6">
-              <h3 className="text-lg leading-6 font-medium text-gray-900 mb-4">Orders</h3>
+            <div className="px-4 py-3 sm:p-4">
+              <h3 className="text-base leading-6 font-medium text-gray-900 mb-3">Orders</h3>
               {orders.length === 0 ? (
                 <p className="text-sm text-gray-500 text-center py-6">No orders found for the selected filters.</p>
               ) : (

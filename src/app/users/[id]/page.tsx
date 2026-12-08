@@ -155,13 +155,13 @@ export default function AdminUserDetailPage() {
 
   return (
     <SidebarLayout>
-      <div className="space-y-6">
+      <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <Link href="/users" className="text-sm text-red-600 hover:underline">
               ← Back to users
             </Link>
-            <h1 className="mt-1 text-2xl font-bold text-gray-900">
+            <h1 className="mt-1 text-xl font-bold text-gray-900">
               {user?.name || user?.email || 'User detail'}
             </h1>
             <p className="text-sm text-gray-500">{user?.email}</p>
@@ -193,9 +193,9 @@ export default function AdminUserDetailPage() {
               <StatCard label="Paid revenue" value={money.format(stats.paidSpent || 0)} />
             </div>
 
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-              <section className="rounded-lg bg-white p-5 shadow">
-                <h2 className="mb-3 text-lg font-semibold text-gray-900">Profile</h2>
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+              <section className="rounded-lg bg-white p-4 shadow">
+                <h2 className="mb-3 text-base font-semibold text-gray-900">Profile</h2>
                 <dl className="space-y-2 text-sm">
                   <Row label="Name" value={user.name || '—'} />
                   <Row label="Email" value={user.email || '—'} />
@@ -215,8 +215,8 @@ export default function AdminUserDetailPage() {
                 </dl>
               </section>
 
-              <section className="rounded-lg bg-white p-5 shadow">
-                <h2 className="mb-3 text-lg font-semibold text-gray-900">Delivery address</h2>
+              <section className="rounded-lg bg-white p-4 shadow">
+                <h2 className="mb-3 text-base font-semibold text-gray-900">Delivery address</h2>
                 {user.deliveryAddress &&
                 (user.deliveryAddress.street ||
                   user.deliveryAddress.city ||
@@ -241,8 +241,8 @@ export default function AdminUserDetailPage() {
             </div>
 
             <section className="overflow-hidden rounded-lg bg-white shadow">
-              <div className="border-b border-gray-100 px-5 py-4">
-                <h2 className="text-lg font-semibold text-gray-900">Recent orders</h2>
+              <div className="border-b border-gray-100 px-4 py-3">
+                <h2 className="text-base font-semibold text-gray-900">Recent orders</h2>
               </div>
               {orders.length === 0 ? (
                 <p className="px-5 py-8 text-sm text-gray-500">No orders yet.</p>
@@ -311,9 +311,9 @@ export default function AdminUserDetailPage() {
 
 function StatCard({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-lg bg-white p-4 shadow">
+    <div className="rounded-lg bg-white p-3.5 shadow">
       <p className="text-sm text-gray-500">{label}</p>
-      <p className="mt-1 text-2xl font-semibold text-gray-900">{value}</p>
+      <p className="mt-0.5 text-xl font-semibold text-gray-900">{value}</p>
     </div>
   );
 }

@@ -221,9 +221,9 @@ export default function PayoutsPage() {
 
   return (
     <SidebarLayout>
-      <div className="space-y-6">
+      <div className="space-y-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Vendor payouts</h1>
+          <h1 className="text-xl font-bold text-gray-900">Vendor payouts</h1>
           <p className="text-sm text-gray-500">
             Manual monitoring only — record bank/UPI transfers you already made. No automatic
             payouts.
@@ -237,24 +237,24 @@ export default function PayoutsPage() {
           </div>
         )}
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="bg-white rounded-lg shadow p-5">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div className="bg-white rounded-lg shadow p-3.5">
             <p className="text-sm text-gray-500">Delivered earnings</p>
-            <p className="text-2xl font-bold text-gray-900">{money.format(totals.earned)}</p>
+            <p className="text-xl font-bold text-gray-900">{money.format(totals.earned)}</p>
           </div>
-          <div className="bg-white rounded-lg shadow p-5">
+          <div className="bg-white rounded-lg shadow p-3.5">
             <p className="text-sm text-gray-500">Already paid out</p>
-            <p className="text-2xl font-bold text-gray-900">{money.format(totals.paid)}</p>
+            <p className="text-xl font-bold text-gray-900">{money.format(totals.paid)}</p>
           </div>
-          <div className="bg-white rounded-lg shadow p-5">
+          <div className="bg-white rounded-lg shadow p-3.5">
             <p className="text-sm text-gray-500">Still due</p>
-            <p className="text-2xl font-bold text-amber-700">{money.format(totals.due)}</p>
+            <p className="text-xl font-bold text-amber-700">{money.format(totals.due)}</p>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
-          <form onSubmit={recordPayout} className="xl:col-span-1 bg-white rounded-lg shadow p-6 space-y-4">
-            <h2 className="text-lg font-semibold text-gray-900">Record a transfer</h2>
+        <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
+          <form onSubmit={recordPayout} className="xl:col-span-1 bg-white rounded-lg shadow p-4 space-y-4">
+            <h2 className="text-base font-semibold text-gray-900">Record a transfer</h2>
             <div>
               <label className="text-sm text-gray-600">Vendor</label>
               <select
@@ -361,10 +361,10 @@ export default function PayoutsPage() {
             </button>
           </form>
 
-          <div className="xl:col-span-2 space-y-6">
+          <div className="xl:col-span-2 space-y-4">
             <section className="bg-white rounded-lg shadow overflow-x-auto">
-              <div className="px-6 py-4 border-b border-gray-100">
-                <h2 className="text-lg font-semibold text-gray-900">Amounts due by vendor</h2>
+              <div className="px-4 py-3 border-b border-gray-100">
+                <h2 className="text-base font-semibold text-gray-900">Amounts due by vendor</h2>
               </div>
               {loading ? (
                 <div className="p-8 text-center text-gray-500">Loading…</div>
@@ -426,8 +426,8 @@ export default function PayoutsPage() {
             </section>
 
             <section className="bg-white rounded-lg shadow overflow-x-auto">
-              <div className="px-6 py-4 border-b border-gray-100">
-                <h2 className="text-lg font-semibold text-gray-900">Recent recorded payouts</h2>
+              <div className="px-4 py-3 border-b border-gray-100">
+                <h2 className="text-base font-semibold text-gray-900">Recent recorded payouts</h2>
               </div>
               {payouts.length === 0 ? (
                 <div className="p-8 text-center text-gray-500">No payouts recorded yet.</div>

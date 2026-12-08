@@ -230,13 +230,13 @@ export default function AdminOrderDetailPage() {
 
   return (
     <SidebarLayout>
-      <div className="space-y-6">
+      <div className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
             <Link href="/orders" className="text-sm text-red-600 hover:underline">
               ← Back to orders
             </Link>
-            <h1 className="text-2xl font-bold text-gray-900 mt-1">Order {orderId}</h1>
+            <h1 className="text-xl font-bold text-gray-900 mt-1">Order {orderId}</h1>
             {order && (
               <p className="text-sm text-gray-500">
                 Placed {new Date(order.createdAt).toLocaleString()} · Status{' '}
@@ -254,10 +254,10 @@ export default function AdminOrderDetailPage() {
         {loading || !order ? (
           <div className="bg-white rounded-lg shadow p-10 text-center text-gray-500">Loading order...</div>
         ) : (
-          <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
-            <div className="xl:col-span-2 space-y-6">
-              <section className="bg-white rounded-lg shadow p-6">
-                <h2 className="text-lg font-semibold text-gray-900 mb-4">Items</h2>
+          <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
+            <div className="xl:col-span-2 space-y-4">
+              <section className="bg-white rounded-lg shadow p-4">
+                <h2 className="text-base font-semibold text-gray-900 mb-3">Items</h2>
                 <div className="space-y-3">
                   {order.items.map((item, index) => (
                     <div key={index} className="flex justify-between gap-4 border-b border-gray-100 pb-3 last:border-0">
@@ -275,8 +275,8 @@ export default function AdminOrderDetailPage() {
                 </div>
               </section>
 
-              <section className="bg-white rounded-lg shadow p-6">
-                <h2 className="text-lg font-semibold text-gray-900 mb-4">Customer & shipping</h2>
+              <section className="bg-white rounded-lg shadow p-4">
+                <h2 className="text-base font-semibold text-gray-900 mb-3">Customer & shipping</h2>
                 <div className="grid sm:grid-cols-2 gap-4 text-sm">
                   <div>
                     <p className="text-gray-500">Customer</p>
@@ -297,8 +297,8 @@ export default function AdminOrderDetailPage() {
                 </div>
               </section>
 
-              <section className="bg-white rounded-lg shadow p-6">
-                <h2 className="text-lg font-semibold text-gray-900 mb-4">Timeline</h2>
+              <section className="bg-white rounded-lg shadow p-4">
+                <h2 className="text-base font-semibold text-gray-900 mb-3">Timeline</h2>
                 <div className="space-y-3">
                   {order.statusHistory?.map((entry, index) => (
                     <div key={index} className="border-l-2 border-gray-200 pl-3">
@@ -314,13 +314,13 @@ export default function AdminOrderDetailPage() {
               </section>
             </div>
 
-            <div className="space-y-6">
-              <section className="bg-white rounded-lg shadow p-6 space-y-4">
-                <h2 className="text-lg font-semibold text-gray-900">Payment</h2>
+            <div className="space-y-4">
+              <section className="bg-white rounded-lg shadow p-4 space-y-3">
+                <h2 className="text-base font-semibold text-gray-900">Payment</h2>
                 <p className="text-sm">
                   {order.paymentDetails.method.toUpperCase()} · {order.paymentDetails.status}
                 </p>
-                <p className="text-2xl font-bold text-gray-900">
+                <p className="text-xl font-bold text-gray-900">
                   {currency.format(order.orderSummary.totalAmount)}
                 </p>
                 {order.paymentDetails.method === 'cod' && order.paymentDetails.status === 'pending' && (
@@ -343,8 +343,8 @@ export default function AdminOrderDetailPage() {
                 )}
               </section>
 
-              <section className="bg-white rounded-lg shadow p-6 space-y-4">
-                <h2 className="text-lg font-semibold text-gray-900">Update status</h2>
+              <section className="bg-white rounded-lg shadow p-4 space-y-3">
+                <h2 className="text-base font-semibold text-gray-900">Update status</h2>
                 <select
                   value={nextStatus}
                   onChange={(e) => setNextStatus(e.target.value)}
@@ -372,8 +372,8 @@ export default function AdminOrderDetailPage() {
               </section>
 
               {order.cancellation && (
-                <section className="bg-white rounded-lg shadow p-6 space-y-3">
-                  <h2 className="text-lg font-semibold text-gray-900">Cancellation</h2>
+                <section className="bg-white rounded-lg shadow p-4 space-y-3">
+                  <h2 className="text-base font-semibold text-gray-900">Cancellation</h2>
                   <p className="text-sm text-gray-600">{order.cancellation.reason}</p>
                   <p className="text-xs text-gray-400">
                     {order.cancellation.requestedBy} · {order.cancellation.status}
@@ -401,8 +401,8 @@ export default function AdminOrderDetailPage() {
               )}
 
               {order.return && (
-                <section className="bg-white rounded-lg shadow p-6 space-y-3">
-                  <h2 className="text-lg font-semibold text-gray-900">Return</h2>
+                <section className="bg-white rounded-lg shadow p-4 space-y-3">
+                  <h2 className="text-base font-semibold text-gray-900">Return</h2>
                   <p className="text-sm text-gray-600">{order.return.reason}</p>
                   <p className="text-xs text-gray-400">
                     {order.return.status}

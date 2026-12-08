@@ -299,10 +299,10 @@ export default function AdminsPage() {
 
   return (
     <SidebarLayout>
-      <div className="space-y-6">
+      <div className="space-y-4">
         {/* Header */}
         <div className="flex justify-between items-center">
-          <h1 className="text-2xl font-bold text-gray-900">Admin Management</h1>
+          <h1 className="text-xl font-bold text-gray-900">Admin Management</h1>
           {canManage && (
             <button
               onClick={() => setShowAddModal(true)}
@@ -314,25 +314,25 @@ export default function AdminsPage() {
         </div>
 
         {/* Stats */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="bg-white rounded-lg shadow p-6">
-            <h3 className="text-lg font-semibold text-gray-900">Total Admins</h3>
-            <p className="text-3xl font-bold text-red-600">{stats.total}</p>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div className="bg-white rounded-lg shadow p-4">
+            <h3 className="text-sm font-semibold text-gray-900">Total Admins</h3>
+            <p className="text-xl font-bold text-red-600">{stats.total}</p>
           </div>
-          <div className="bg-white rounded-lg shadow p-6">
-            <h3 className="text-lg font-semibold text-gray-900">Active Admins</h3>
-            <p className="text-3xl font-bold text-green-600">{stats.active}</p>
+          <div className="bg-white rounded-lg shadow p-4">
+            <h3 className="text-sm font-semibold text-gray-900">Active Admins</h3>
+            <p className="text-xl font-bold text-green-600">{stats.active}</p>
           </div>
-          <div className="bg-white rounded-lg shadow p-6">
-            <h3 className="text-lg font-semibold text-gray-900">Super Admins</h3>
-            <p className="text-3xl font-bold text-blue-600">{stats.superAdmins}</p>
+          <div className="bg-white rounded-lg shadow p-4">
+            <h3 className="text-sm font-semibold text-gray-900">Super Admins</h3>
+            <p className="text-xl font-bold text-blue-600">{stats.superAdmins}</p>
           </div>
         </div>
 
         {/* Admin List */}
         <div className="bg-white shadow rounded-lg">
-          <div className="px-4 py-5 sm:p-6">
-            <h3 className="text-lg leading-6 font-medium text-gray-900 mb-4">All Admins</h3>
+          <div className="px-4 py-3 sm:p-4">
+            <h3 className="text-base leading-6 font-medium text-gray-900 mb-3">All Admins</h3>
             <div className="overflow-x-auto -mx-4 sm:mx-0">
               {isLoadingAdmins ? (
                 <div className="flex justify-center items-center py-8">
