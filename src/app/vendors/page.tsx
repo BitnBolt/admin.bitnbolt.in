@@ -38,6 +38,13 @@ interface Vendor {
   profileImage?: string;
   pickupAddress?: PickupAddress;
   pickupAddresses?: PickupAddress[];
+  payoutAccount?: {
+    accountHolder?: string;
+    accountNumber?: string;
+    ifsc?: string;
+    upiId?: string;
+    bankName?: string;
+  };
   approved: boolean;
   suspended: boolean;
   suspensionReason?: string;
@@ -666,6 +673,26 @@ export default function VendorsPage() {
                     <div>
                       <p className="text-gray-500">GST</p>
                       <p className="font-medium text-gray-900">{displayVendor.gstNumber || 'Not provided'}</p>
+                    </div>
+                    <div className="md:col-span-2">
+                      <p className="text-gray-500">Payout account</p>
+                      {displayVendor.payoutAccount?.accountNumber ? (
+                        <div className="mt-1 text-sm text-gray-900 space-y-0.5">
+                          <p className="font-medium">{displayVendor.payoutAccount.accountHolder}</p>
+                          <p>
+                            {displayVendor.payoutAccount.bankName
+                              ? `${displayVendor.payoutAccount.bankName} · `
+                              : ''}
+                            ****{String(displayVendor.payoutAccount.accountNumber).slice(-4)} ·{' '}
+                            {displayVendor.payoutAccount.ifsc}
+                          </p>
+                          {displayVendor.payoutAccount.upiId && (
+                            <p>UPI: {displayVendor.payoutAccount.upiId}</p>
+                          )}
+                        </div>
+                      ) : (
+                        <p className="font-medium text-gray-900">Not provided</p>
+                      )}
                     </div>
                     <div>
                       <p className="text-gray-500">Verification</p>
