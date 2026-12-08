@@ -2,21 +2,73 @@
 
 export const dynamic = 'force-dynamic';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
+
+type AdminSession = {
+  id: string;
+  email: string;
+  admin_name: string;
+  role: string;
+  permissions: string[];
+};
+
+type PlatformSettings = {
+  maintenanceMode: boolean;
+  maintenanceMessage: string;
+  cashfreeMode: 'env' | 'sandbox' | 'production';
+  onlinePaymentEnabled: boolean;
+  codEnabled: boolean;
+  guestCheckoutEnabled: boolean;
+  vendorSignupEnabled: boolean;
+  envCashfreeMode: 'sandbox' | 'production';
+  effectiveCashfreeMode: 'sandbox' | 'production';
+  updatedAt?: string;
+  updatedByName?: string;
+};
+
+type EnvHints = {
+  cashfreeConfigured: boolean;
+  cashfreeEnvVar: string;
+  appUrl: string | null;
+  webhookPath: string;
+};
+
+const defaultSettings: PlatformSettings = {
+  maintenanceMode: false,
+  maintenanceMessage: 'BitnBolt is temporarily down for maintenance. Please check back soon.',
+  cashfreeMode: 'env',
+  onlinePaymentEnabled: true,
+  codEnabled: true,
+  guestCheckoutEnabled: true,
+  vendorSignupEnabled: true,
+  envCashfreeMode: 'sandbox',
+  effectiveCashfreeMode: 'sandbox',
+};
 
 export default function SettingsPage() {
   const router = useRouter();
-  const [ready, setReady] = useState(false);
+  const [admin, setAdmin] = useState<AdminSession | null>(null);
+  const [authLoading, setAuthLoading] = useState(true);
+  const [settings, setSettings] = useState<PlatformSettings>(defaultSettings);
+  const [envHints, setEnvHints] = useState<EnvHints | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
+
+  const canManage = useMemo(() => {
+    if (!admin) return false;
+    return admin.role === 'super_admin' || admin.permissions?.includes('manage_settings');
+  }, [admin]);
 
   useEffect(() => {
-    const token = localStorage.getItem('adminToken');
-    if (!token) {
-      router.push('/auth/signin');
-      return;
-    }
-
-    (async () => {
+    const checkSession = async () => {
+      const token = localStorage.getItem('adminToken');
+      if (!token) {
+        router.push('/auth/signin');
+        return;
+      }
       try {
         const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/admin/session`, {
           headers: { Authorization: `Bearer ${token}` },
@@ -26,15 +78,77 @@ export default function SettingsPage() {
           router.push('/auth/signin');
           return;
         }
-        setReady(true);
+        const data = await response.json();
+        setAdmin(data.data.admin);
       } catch {
         localStorage.removeItem('adminToken');
         router.push('/auth/signin');
+      } finally {
+        setAuthLoading(false);
       }
-    })();
+    };
+    checkSession();
   }, [router]);
 
-  if (!ready) {
+  const fetchSettings = useCallback(async () => {
+    if (!canManage) return;
+    setLoading(true);
+    setError(null);
+    try {
+      const token = localStorage.getItem('adminToken');
+      const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/admin/settings`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.message || 'Failed to load settings');
+      setSettings({ ...defaultSettings, ...data.settings });
+      setEnvHints(data.envHints || null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to load settings');
+    } finally {
+      setLoading(false);
+    }
+  }, [canManage]);
+
+  useEffect(() => {
+    if (admin && canManage) fetchSettings();
+    else if (admin && !canManage) setLoading(false);
+  }, [admin, canManage, fetchSettings]);
+
+  const saveSettings = async () => {
+    setSaving(true);
+    setError(null);
+    setMessage(null);
+    try {
+      const token = localStorage.getItem('adminToken');
+      const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/admin/settings`, {
+        method: 'PUT',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          maintenanceMode: settings.maintenanceMode,
+          maintenanceMessage: settings.maintenanceMessage,
+          cashfreeMode: settings.cashfreeMode,
+          onlinePaymentEnabled: settings.onlinePaymentEnabled,
+          codEnabled: settings.codEnabled,
+          guestCheckoutEnabled: settings.guestCheckoutEnabled,
+          vendorSignupEnabled: settings.vendorSignupEnabled,
+        }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.message || 'Failed to save settings');
+      setSettings({ ...defaultSettings, ...data.settings });
+      setMessage('Settings saved');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to save settings');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (authLoading) {
     return (
       <div className="p-8">
         <div className="text-gray-500">Loading...</div>
@@ -42,33 +156,183 @@ export default function SettingsPage() {
     );
   }
 
-  return (
-    <div className="p-8">
-      <h1 className="text-2xl font-bold mb-6">System Settings</h1>
-      <div className="max-w-2xl space-y-6">
-        <div className="bg-white rounded-lg shadow border border-gray-200 p-6">
-          <h2 className="text-lg font-semibold mb-4">Cashfree Configuration</h2>
-          <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-            <p className="text-blue-800 text-sm leading-relaxed">
-              <strong>Note:</strong> Cashfree is configured with environment variables on the main
-              storefront (<code className="text-xs">bitnbolt.in</code>).
-              <br />
-              Required: <code className="text-xs">CASHFREE_CLIENT_ID</code>,{' '}
-              <code className="text-xs">CASHFREE_CLIENT_SECRET</code>,{' '}
-              <code className="text-xs">CASHFREE_ENV</code> (
-              <code className="text-xs">sandbox</code> or <code className="text-xs">production</code>
-              ), <code className="text-xs">NEXT_PUBLIC_CASHFREE_MODE</code>, and{' '}
-              <code className="text-xs">NEXT_PUBLIC_APP_URL=https://bitnbolt.in</code>.
-              <br />
-              Optional: <code className="text-xs">CASHFREE_WEBHOOK_SECRET</code> (falls back to client
-              secret).
-              <br />
-              Webhook endpoint:{' '}
-              <code className="text-xs">https://bitnbolt.in/api/payment/webhook/cashfree</code>
-            </p>
-          </div>
-        </div>
+  if (!canManage) {
+    return (
+      <div className="p-8">
+        <h1 className="text-2xl font-bold mb-2">System Settings</h1>
+        <p className="text-gray-600">
+          You need the <code className="text-sm bg-gray-100 px-1 rounded">manage_settings</code>{' '}
+          permission to change platform settings.
+        </p>
       </div>
+    );
+  }
+
+  return (
+    <div className="p-8 max-w-3xl space-y-6">
+      <div>
+        <h1 className="text-2xl font-bold text-gray-900">System Settings</h1>
+        <p className="text-sm text-gray-500 mt-1">
+          Live feature flags for storefront checkout, Cashfree mode, and maintenance.
+        </p>
+      </div>
+
+      {error && (
+        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
+          {error}
+        </div>
+      )}
+      {message && (
+        <div className="bg-emerald-50 border border-emerald-200 text-emerald-700 px-4 py-3 rounded-lg text-sm">
+          {message}
+        </div>
+      )}
+
+      {loading ? (
+        <div className="text-gray-500">Loading settings...</div>
+      ) : (
+        <>
+          <section className="bg-white rounded-lg shadow border border-gray-200 p-6 space-y-4">
+            <h2 className="text-lg font-semibold text-gray-900">Maintenance</h2>
+            <label className="flex items-start gap-3 cursor-pointer">
+              <input
+                type="checkbox"
+                className="mt-1"
+                checked={settings.maintenanceMode}
+                onChange={(e) =>
+                  setSettings((s) => ({ ...s, maintenanceMode: e.target.checked }))
+                }
+              />
+              <span>
+                <span className="font-medium text-gray-900">Enable maintenance mode</span>
+                <span className="block text-sm text-gray-500">
+                  Replaces the customer storefront with a maintenance message. Admin/vendor apps stay
+                  available.
+                </span>
+              </span>
+            </label>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Message</label>
+              <textarea
+                value={settings.maintenanceMessage}
+                onChange={(e) =>
+                  setSettings((s) => ({ ...s, maintenanceMessage: e.target.value }))
+                }
+                rows={3}
+                className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm"
+              />
+            </div>
+          </section>
+
+          <section className="bg-white rounded-lg shadow border border-gray-200 p-6 space-y-4">
+            <h2 className="text-lg font-semibold text-gray-900">Payments</h2>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Cashfree mode</label>
+              <select
+                value={settings.cashfreeMode}
+                onChange={(e) =>
+                  setSettings((s) => ({
+                    ...s,
+                    cashfreeMode: e.target.value as PlatformSettings['cashfreeMode'],
+                  }))
+                }
+                className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm"
+              >
+                <option value="env">Follow env (`CASHFREE_ENV`)</option>
+                <option value="sandbox">Force sandbox</option>
+                <option value="production">Force production</option>
+              </select>
+              <p className="text-xs text-gray-500 mt-1">
+                Env now: <strong>{settings.envCashfreeMode}</strong> · Effective:{' '}
+                <strong>{settings.effectiveCashfreeMode}</strong>
+                {settings.cashfreeMode === 'env' ? '' : ' (admin override)'}
+              </p>
+            </div>
+            <label className="flex items-center gap-3 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={settings.onlinePaymentEnabled}
+                onChange={(e) =>
+                  setSettings((s) => ({ ...s, onlinePaymentEnabled: e.target.checked }))
+                }
+              />
+              <span className="text-sm text-gray-800">Online payment (Cashfree)</span>
+            </label>
+            <label className="flex items-center gap-3 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={settings.codEnabled}
+                onChange={(e) => setSettings((s) => ({ ...s, codEnabled: e.target.checked }))}
+              />
+              <span className="text-sm text-gray-800">Cash on delivery</span>
+            </label>
+          </section>
+
+          <section className="bg-white rounded-lg shadow border border-gray-200 p-6 space-y-4">
+            <h2 className="text-lg font-semibold text-gray-900">Storefront &amp; vendors</h2>
+            <label className="flex items-center gap-3 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={settings.guestCheckoutEnabled}
+                onChange={(e) =>
+                  setSettings((s) => ({ ...s, guestCheckoutEnabled: e.target.checked }))
+                }
+              />
+              <span className="text-sm text-gray-800">Guest checkout</span>
+            </label>
+            <label className="flex items-center gap-3 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={settings.vendorSignupEnabled}
+                onChange={(e) =>
+                  setSettings((s) => ({ ...s, vendorSignupEnabled: e.target.checked }))
+                }
+              />
+              <span className="text-sm text-gray-800">Vendor signup</span>
+            </label>
+          </section>
+
+          <section className="bg-blue-50 border border-blue-200 rounded-lg p-4 text-sm text-blue-900 space-y-1">
+            <p className="font-semibold">Environment (read-only)</p>
+            <p>
+              Cashfree credentials:{' '}
+              {envHints?.cashfreeConfigured ? 'configured' : 'missing client id/secret'}
+            </p>
+            <p>
+              `CASHFREE_ENV`: {envHints?.cashfreeEnvVar || '—'}
+            </p>
+            <p>App URL: {envHints?.appUrl || '—'}</p>
+            <p>
+              Webhook: <code className="text-xs">{envHints?.webhookPath}</code>
+            </p>
+            {settings.updatedAt && (
+              <p className="text-blue-800/80 pt-1">
+                Last saved {new Date(settings.updatedAt).toLocaleString()}
+                {settings.updatedByName ? ` by ${settings.updatedByName}` : ''}
+              </p>
+            )}
+          </section>
+
+          <div className="flex gap-3">
+            <button
+              type="button"
+              onClick={saveSettings}
+              disabled={saving}
+              className="px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm font-medium hover:bg-indigo-700 disabled:opacity-60"
+            >
+              {saving ? 'Saving…' : 'Save settings'}
+            </button>
+            <button
+              type="button"
+              onClick={fetchSettings}
+              disabled={loading || saving}
+              className="px-4 py-2 border border-gray-200 rounded-lg text-sm text-gray-700 hover:bg-gray-50"
+            >
+              Reset
+            </button>
+          </div>
+        </>
+      )}
     </div>
   );
 }
