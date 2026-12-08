@@ -319,6 +319,7 @@ export default function AdminDashboard() {
             <QuickLink href="/orders" label="Orders" />
             <QuickLink href="/vendors" label="Vendors" />
             <QuickLink href="/support" label="Support" />
+            <QuickLink href="/leads" label="Leads" />
             <QuickLink href="/analytics" label="Analytics" />
             <QuickLink href="/products" label="Products" />
             <QuickLink href="/payouts" label="Payouts" />

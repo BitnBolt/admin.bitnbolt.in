@@ -25,6 +25,7 @@ import {
   FaSatelliteDish,
   FaRobot,
   FaHistory,
+  FaInbox,
 } from "react-icons/fa";
 
 type NavLink = {
@@ -185,6 +186,14 @@ const navItems: NavItem[] = [
     label: "Payouts",
     isActive: (pathname) => pathname.startsWith("/payouts"),
     permission: "manage_payments",
+  },
+  {
+    kind: "link",
+    href: "/leads",
+    icon: <FaInbox size={18} />,
+    label: "Leads",
+    isActive: (pathname) => pathname.startsWith("/leads"),
+    permission: "manage_settings",
   },
   {
     kind: "link",
