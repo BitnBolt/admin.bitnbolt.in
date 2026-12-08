@@ -24,6 +24,7 @@ import {
   FaBell,
   FaSatelliteDish,
   FaRobot,
+  FaHistory,
 } from "react-icons/fa";
 
 type NavLink = {
@@ -210,6 +211,14 @@ const navItems: NavItem[] = [
   },
   {
     kind: "link",
+    href: "/audit",
+    icon: <FaHistory size={18} />,
+    label: "Audit log",
+    isActive: (pathname) => pathname.startsWith("/audit"),
+    permission: "view_audit",
+  },
+  {
+    kind: "link",
     href: "/settings",
     icon: <FaCog size={18} />,
     label: "Settings",
@@ -226,6 +235,12 @@ function canSeeNavItem(admin: Admin | null, item: NavItem): boolean {
   if (item.permission === "manage_notifications") {
     return (
       admin.permissions?.includes("manage_notifications") ||
+      admin.permissions?.includes("manage_settings")
+    );
+  }
+  if (item.permission === "view_audit") {
+    return (
+      admin.permissions?.includes("manage_admins") ||
       admin.permissions?.includes("manage_settings")
     );
   }
