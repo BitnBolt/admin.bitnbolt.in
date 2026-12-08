@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
@@ -92,7 +92,7 @@ export default function CareerJobsPage() {
     }
     try {
       const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/admin/session`, {
-        headers: { Authorization: `Bearer ${token}` },
+        credentials: 'include',$3$2 { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) {
         localStorage.removeItem('adminToken');
@@ -236,7 +236,7 @@ export default function CareerJobsPage() {
     const token = localStorage.getItem('adminToken');
     await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/admin/career/jobs/${job._id}`, {
       method: 'DELETE',
-      headers: { Authorization: `Bearer ${token}` },
+      credentials: 'include',headers:$3 { Authorization: `Bearer ${token}` },
     });
     fetchJobs();
   };

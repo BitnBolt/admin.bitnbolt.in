@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
@@ -101,7 +101,7 @@ export default function PaymentsPage() {
       }
       try {
         const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/admin/session`, {
-          headers: {
+          credentials: 'include',$3$2 {
             Authorization: `Bearer ${token}`,
           },
         });
@@ -134,7 +134,7 @@ export default function PaymentsPage() {
       try {
         const token = localStorage.getItem('adminToken');
         const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/admin/payments/summary`, {
-          headers: {
+          credentials: 'include',$3$2 {
             Authorization: `Bearer ${token}`,
           },
         });

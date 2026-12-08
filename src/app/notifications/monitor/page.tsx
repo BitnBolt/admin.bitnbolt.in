@@ -75,7 +75,9 @@ export default function NotificationMonitorPage() {
 
     const res = await fetch(`${backend}/api/admin/notifications/logs?${params}`, {
       headers: { Authorization: `Bearer ${token}` },
-    });
+    
+        credentials: 'include',
+      });
     const data = await res.json();
     if (!res.ok || !data.success) {
       setError(data.message || 'Failed to load logs');
@@ -97,7 +99,9 @@ export default function NotificationMonitorPage() {
       try {
         const sessionRes = await fetch(`${backend}/api/admin/session`, {
           headers: { Authorization: `Bearer ${token}` },
-        });
+        
+        credentials: 'include',
+      });
         if (!sessionRes.ok) {
           localStorage.removeItem('adminToken');
           router.push('/auth/signin');
@@ -167,6 +171,8 @@ export default function NotificationMonitorPage() {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({ domain: testDomain }),
+      
+        credentials: 'include',
       });
       const data = await res.json();
       if (!res.ok || !data.success) {

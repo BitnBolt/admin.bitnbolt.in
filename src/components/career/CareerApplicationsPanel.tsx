@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -105,7 +105,7 @@ export function CareerApplicationsPanel({ scope }: { scope: ApplicationScope }) 
     }
     try {
       const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/admin/session`, {
-        headers: { Authorization: `Bearer ${token}` },
+        credentials: 'include',$3$2 { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) {
         localStorage.removeItem('adminToken');
@@ -126,7 +126,7 @@ export function CareerApplicationsPanel({ scope }: { scope: ApplicationScope }) 
     try {
       const token = localStorage.getItem('adminToken');
       const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/admin/career/cap`, {
-        headers: { Authorization: `Bearer ${token}` },
+        credentials: 'include',$3$2 { Authorization: `Bearer ${token}` },
       });
       const data = await res.json();
       if (res.ok && data.success) {
@@ -145,7 +145,7 @@ export function CareerApplicationsPanel({ scope }: { scope: ApplicationScope }) 
       const next = !capOpen;
       const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/admin/career/cap`, {
         method: 'PUT',
-        headers: {
+        credentials: 'include',headers:$3 {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
         },

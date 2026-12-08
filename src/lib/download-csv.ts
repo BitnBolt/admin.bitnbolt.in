@@ -4,8 +4,13 @@ export async function downloadCsvFromApi(
   filename: string
 ): Promise<void> {
   const token = localStorage.getItem('adminToken');
+  const headers: HeadersInit = {};
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
   const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}${pathWithQuery}`, {
-    headers: { Authorization: `Bearer ${token}` },
+    credentials: 'include',
+    headers,
   });
   if (!response.ok) {
     const data = await response.json().catch(() => ({}));

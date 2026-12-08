@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -47,7 +47,7 @@ export default function ProfilePage() {
 
     try {
       const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/admin/session`, {
-        headers: {
+        credentials: 'include',$3$2 {
           'Authorization': `Bearer ${token}`,
         },
       });
@@ -101,7 +101,7 @@ export default function ProfilePage() {
       const token = localStorage.getItem('adminToken');
       const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/admin/profile`, {
         method: 'PUT',
-        headers: {
+        credentials: 'include',headers:$3 {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`,
         },
@@ -162,7 +162,7 @@ export default function ProfilePage() {
           // Upload image first
           const imageResponse = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/admin/profile/image`, {
             method: 'POST',
-            headers: {
+            credentials: 'include',headers:$3 {
               'Authorization': `Bearer ${token}`,
               'Content-Type': 'application/json',
             },
@@ -196,7 +196,7 @@ export default function ProfilePage() {
       
       const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/admin/profile`, {
         method: 'PUT',
-        headers: {
+        credentials: 'include',headers:$3 {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`,
         },

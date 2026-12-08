@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useState, useEffect, useCallback, useMemo, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -126,7 +126,7 @@ function ProductsPageInner() {
 
     try {
       const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/admin/session`, {
-        headers: { Authorization: `Bearer ${token}` },
+        credentials: 'include',$3$2 { Authorization: `Bearer ${token}` },
       });
 
       if (response.ok) {
@@ -231,7 +231,7 @@ function ProductsPageInner() {
       const token = localStorage.getItem('adminToken');
       const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/admin/products/pricing`, {
         method: 'PUT',
-        headers: {
+        credentials: 'include',headers:$3 {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
         },
@@ -269,7 +269,7 @@ function ProductsPageInner() {
       const token = localStorage.getItem('adminToken');
       const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/admin/products/suspend`, {
         method: 'PUT',
-        headers: {
+        credentials: 'include',headers:$3 {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
         },

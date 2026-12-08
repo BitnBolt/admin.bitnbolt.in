@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
@@ -46,7 +46,7 @@ export default function AdminSupportPage() {
       }
       try {
         const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/admin/session`, {
-          headers: { Authorization: `Bearer ${token}` },
+          credentials: 'include',$3$2 { Authorization: `Bearer ${token}` },
         });
         if (!response.ok) {
           localStorage.removeItem('adminToken');

@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
@@ -92,7 +92,7 @@ export default function AnalyticsPage() {
       }
       try {
         const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/admin/session`, {
-          headers: {
+          credentials: 'include',$3$2 {
             Authorization: `Bearer ${token}`,
           },
         });

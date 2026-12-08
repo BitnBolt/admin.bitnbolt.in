@@ -78,9 +78,15 @@ export default function TelegramBotsPage() {
   const loadAll = useCallback(async () => {
     if (!backend) return;
     const [botsRes, chatsRes, domainsRes] = await Promise.all([
-      fetch(`${backend}/api/admin/notifications/bots`, { headers: authHeaders() }),
-      fetch(`${backend}/api/admin/notifications/chats`, { headers: authHeaders() }),
-      fetch(`${backend}/api/admin/notifications/domains`, { headers: authHeaders() }),
+      fetch(`${backend}/api/admin/notifications/bots`, { headers: authHeaders() ,
+        credentials: 'include',
+      }),
+      fetch(`${backend}/api/admin/notifications/chats`, { headers: authHeaders() ,
+        credentials: 'include',
+      }),
+      fetch(`${backend}/api/admin/notifications/domains`, { headers: authHeaders() ,
+        credentials: 'include',
+      }),
     ]);
 
     const botsData = await botsRes.json();
@@ -108,7 +114,9 @@ export default function TelegramBotsPage() {
       try {
         const sessionRes = await fetch(`${backend}/api/admin/session`, {
           headers: { Authorization: `Bearer ${token}` },
-        });
+        
+        credentials: 'include',
+      });
         if (!sessionRes.ok) {
           localStorage.removeItem('adminToken');
           router.push('/auth/signin');
@@ -137,6 +145,8 @@ export default function TelegramBotsPage() {
         method: 'POST',
         headers: authHeaders(),
         body: JSON.stringify(botForm),
+      
+        credentials: 'include',
       });
       const data = await res.json();
       if (!res.ok || !data.success) {
@@ -159,7 +169,9 @@ export default function TelegramBotsPage() {
       method: 'PUT',
       headers: authHeaders(),
       body: JSON.stringify({ isActive: !bot.isActive }),
-    });
+    
+        credentials: 'include',
+      });
     const data = await res.json();
     if (!res.ok || !data.success) {
       setError(data.message || 'Update failed');
@@ -173,7 +185,9 @@ export default function TelegramBotsPage() {
     const res = await fetch(`${backend}/api/admin/notifications/bots/${bot._id}`, {
       method: 'DELETE',
       headers: authHeaders(),
-    });
+    
+        credentials: 'include',
+      });
     const data = await res.json();
     if (!res.ok || !data.success) {
       setError(data.message || 'Delete failed');
@@ -239,6 +253,8 @@ export default function TelegramBotsPage() {
           label: chatForm.label,
           scopes: chatForm.scopes,
         }),
+      
+        credentials: 'include',
       });
       const data = await res.json();
       if (!res.ok || !data.success) {
@@ -260,7 +276,9 @@ export default function TelegramBotsPage() {
     const res = await fetch(`${backend}/api/admin/notifications/chats/${chat._id}`, {
       method: 'DELETE',
       headers: authHeaders(),
-    });
+    
+        credentials: 'include',
+      });
     const data = await res.json();
     if (!res.ok || !data.success) {
       setError(data.message || 'Delete failed');
@@ -275,7 +293,9 @@ export default function TelegramBotsPage() {
       method: 'PUT',
       headers: authHeaders(),
       body: JSON.stringify({ isActive: !chat.isActive }),
-    });
+    
+        credentials: 'include',
+      });
     const data = await res.json();
     if (!res.ok || !data.success) {
       setError(data.message || 'Update failed');

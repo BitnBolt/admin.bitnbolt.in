@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useMemo, useState } from 'react';
@@ -124,7 +124,7 @@ function OrdersPageInner() {
       }
       try {
         const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/admin/session`, {
-          headers: {
+          credentials: 'include',$3$2 {
             Authorization: `Bearer ${token}`,
           },
         });
@@ -162,7 +162,7 @@ function OrdersPageInner() {
       if (vendorIdFilter) params.append('vendorId', vendorIdFilter);
 
       const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/admin/orders/list?${params.toString()}`, {
-        headers: {
+        credentials: 'include',$3$2 {
           Authorization: `Bearer ${token}`,
         },
       });

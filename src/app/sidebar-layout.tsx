@@ -33,6 +33,7 @@ import {
   hasPermission,
   isSuperAdmin,
 } from "@/lib/admin-permissions";
+import { adminLogout } from "@/lib/admin-api";
 
 type NavLink = {
   kind: "link";
@@ -305,27 +306,26 @@ export default function SidebarLayout({ children }: { children: React.ReactNode 
   useEffect(() => {
     const fetchAdminData = async () => {
       const token = localStorage.getItem("adminToken");
-      if (token) {
-        try {
-          const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/admin/session`, {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          });
+      try {
+        const headers: HeadersInit = { };
+        if (token) {
+          headers.Authorization = `Bearer ${token}`;
+        }
+        const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/admin/session`, {
+          credentials: 'include',
+          headers,
+        });
 
-          if (response.ok) {
-            const data = await response.json();
-            setAdmin(data.data.admin);
-          } else {
-            localStorage.removeItem("adminToken");
-            router.push("/auth/signin");
-          }
-        } catch (error) {
-          console.error("Failed to fetch admin data:", error);
+        if (response.ok) {
+          const data = await response.json();
+          setAdmin(data.data.admin);
+        } else {
           localStorage.removeItem("adminToken");
           router.push("/auth/signin");
         }
-      } else {
+      } catch (error) {
+        console.error("Failed to fetch admin data:", error);
+        localStorage.removeItem("adminToken");
         router.push("/auth/signin");
       }
     };
@@ -336,8 +336,7 @@ export default function SidebarLayout({ children }: { children: React.ReactNode 
   }, [router]);
 
   const handleLogout = () => {
-    localStorage.removeItem("adminToken");
-    router.push("/auth/signin");
+    void adminLogout();
   };
 
   useEffect(() => {

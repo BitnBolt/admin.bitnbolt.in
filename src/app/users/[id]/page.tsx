@@ -83,6 +83,7 @@ export default function AdminUserDetailPage() {
       }
       try {
         const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/admin/session`, {
+          credentials: 'include',
           headers: { Authorization: `Bearer ${token}` },
         });
         if (!response.ok) {

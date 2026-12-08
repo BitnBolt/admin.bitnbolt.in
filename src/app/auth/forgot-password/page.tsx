@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { Suspense } from 'react';
 
@@ -57,7 +57,7 @@ function ForgotPasswordContent() {
             try {
                 const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/admin/forgot-password/reset`, {
                     method: 'POST',
-                    headers: {
+                    credentials: 'include',headers:$3 {
                         'Content-Type': 'application/json',
                     },
                     body: JSON.stringify({ 
@@ -84,7 +84,7 @@ function ForgotPasswordContent() {
             try {
                 const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/admin/forgot-password/send-email`, {
                     method: 'POST',
-                    headers: {
+                    credentials: 'include',headers:$3 {
                         'Content-Type': 'application/json',
                     },
                     body: JSON.stringify({ email }),

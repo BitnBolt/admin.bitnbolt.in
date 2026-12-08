@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 export const dynamic = 'force-dynamic';
 
@@ -70,7 +70,7 @@ export default function SettingsPage() {
       }
       try {
         const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/admin/session`, {
-          headers: { Authorization: `Bearer ${token}` },
+          credentials: 'include',$3$2 { Authorization: `Bearer ${token}` },
         });
         if (!response.ok) {
           localStorage.removeItem('adminToken');
@@ -96,7 +96,7 @@ export default function SettingsPage() {
     try {
       const token = localStorage.getItem('adminToken');
       const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/admin/settings`, {
-        headers: { Authorization: `Bearer ${token}` },
+        credentials: 'include',$3$2 { Authorization: `Bearer ${token}` },
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.message || 'Failed to load settings');
@@ -122,7 +122,7 @@ export default function SettingsPage() {
       const token = localStorage.getItem('adminToken');
       const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/admin/settings`, {
         method: 'PUT',
-        headers: {
+        credentials: 'include',headers:$3 {
           Authorization: `Bearer ${token}`,
           'Content-Type': 'application/json',
         },

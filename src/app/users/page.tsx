@@ -88,6 +88,7 @@ export default function UsersPage() {
       }
       try {
         const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/admin/session`, {
+          credentials: 'include',
           headers: {
             Authorization: `Bearer ${token}`,
           },
@@ -124,6 +125,7 @@ export default function UsersPage() {
       if (search) params.append('query', search);
 
       const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/admin/users/list?${params.toString()}`, {
+        credentials: 'include',
         headers: {
           Authorization: `Bearer ${token}`,
         },

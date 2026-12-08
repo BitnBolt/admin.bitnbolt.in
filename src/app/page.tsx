@@ -92,6 +92,7 @@ export default function AdminDashboard() {
 
       try {
         const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/admin/session`, {
+          credentials: 'include',
           headers: { Authorization: `Bearer ${token}` },
         });
 
@@ -121,6 +122,7 @@ export default function AdminDashboard() {
     try {
       const token = localStorage.getItem('adminToken');
       const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/admin/dashboard`, {
+        credentials: 'include',
         headers: { Authorization: `Bearer ${token}` },
       });
       const data = await response.json();
