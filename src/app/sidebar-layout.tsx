@@ -171,6 +171,14 @@ const navItems: NavItem[] = [
   },
   {
     kind: "link",
+    href: "/payouts",
+    icon: <FaCreditCard size={18} />,
+    label: "Payouts",
+    isActive: (pathname) => pathname.startsWith("/payouts"),
+    permission: "manage_payments",
+  },
+  {
+    kind: "link",
     href: "/coupons",
     icon: <FaCreditCard size={18} />,
     label: "Coupons",
