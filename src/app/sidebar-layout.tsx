@@ -155,6 +155,14 @@ const navItems: NavItem[] = [
   },
   {
     kind: "link",
+    href: "/support",
+    icon: <FaBell size={18} />,
+    label: "Support",
+    isActive: (pathname) => pathname.startsWith("/support"),
+    permission: "manage_orders",
+  },
+  {
+    kind: "link",
     href: "/analytics",
     icon: <FaChartBar size={18} />,
     label: "Analytics",
