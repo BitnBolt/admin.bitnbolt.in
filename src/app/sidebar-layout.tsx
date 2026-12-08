@@ -195,6 +195,14 @@ const navItems: NavItem[] = [
   },
   {
     kind: "link",
+    href: "/categories",
+    icon: <FaBoxOpen size={18} />,
+    label: "Categories",
+    isActive: (pathname) => pathname.startsWith("/categories"),
+    permission: "manage_products",
+  },
+  {
+    kind: "link",
     href: "/profile",
     icon: <FaUser size={18} />,
     label: "Profile",
