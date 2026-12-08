@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import SidebarLayout from '../sidebar-layout';
 import { canManageProducts } from '@/lib/admin-permissions';
 import ForbiddenPanel from '@/components/ForbiddenPanel';
 
@@ -160,18 +161,25 @@ export default function AdminCategoriesPage() {
     }
   };
 
-  if (authLoading) return <div className="p-8 text-gray-500">Loading...</div>;
+  if (authLoading) {
+    return (
+      <SidebarLayout>
+        <div className="text-gray-500">Loading...</div>
+      </SidebarLayout>
+    );
+  }
 
   if (!canManage) {
     return (
-      <div className="p-8">
+      <SidebarLayout>
         <ForbiddenPanel permission="manage_products" />
-      </div>
+      </SidebarLayout>
     );
   }
 
   return (
-    <div className="p-8 max-w-4xl space-y-6">
+    <SidebarLayout>
+    <div className="max-w-4xl space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-gray-900">Category taxonomy</h1>
         <p className="text-sm text-gray-500">
@@ -298,5 +306,6 @@ export default function AdminCategoriesPage() {
         )}
       </div>
     </div>
+    </SidebarLayout>
   );
 }

@@ -358,12 +358,12 @@ export default function SidebarLayout({ children }: { children: React.ReactNode 
   };
 
   return (
-    <div className="flex h-screen overflow-hidden">
+    <div className="flex h-screen overflow-hidden bg-gray-50">
       <aside
-        className={`h-full bg-[#1f2937] text-white w-64 flex flex-col py-6 px-4 space-y-2 fixed inset-y-0 left-0 z-30 transform transition-transform duration-200 ease-in-out
-        ${sidebarOpen ? "translate-x-0" : "-translate-x-full"} md:translate-x-0 md:relative md:w-64 md:block`}
+        className={`bg-[#1f2937] text-white w-64 shrink-0 flex flex-col h-screen overflow-hidden fixed inset-y-0 left-0 z-30 transform transition-transform duration-200 ease-in-out
+        ${sidebarOpen ? "translate-x-0" : "-translate-x-full"} md:translate-x-0 md:relative md:flex`}
       >
-        <div className="flex items-center gap-2 mb-8 px-2">
+        <div className="flex items-center gap-2 px-4 pt-6 pb-4 shrink-0">
           <Image
             src="/icon.png"
             alt="BitnBolt"
@@ -374,7 +374,7 @@ export default function SidebarLayout({ children }: { children: React.ReactNode 
           />
           <span className="text-xl font-bold tracking-wide">BitnBolt Admin</span>
         </div>
-        <nav className="flex flex-col gap-1 flex-1 overflow-y-auto">
+        <nav className="flex flex-col gap-1 flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 pb-2">
           {navItems.filter((item) => canSeeNavItem(admin, item)).map((item) => {
             if (item.kind === "link") {
               return (
@@ -432,7 +432,7 @@ export default function SidebarLayout({ children }: { children: React.ReactNode 
           })}
         </nav>
 
-        <div className="mt-auto pt-4 border-t border-gray-600">
+        <div className="shrink-0 border-t border-gray-600 px-4 py-4">
           <button
             onClick={handleLogout}
             className="flex items-center gap-3 px-3 py-2 rounded-lg transition-colors w-full text-gray-200 hover:bg-[#374151] hover:text-white"
@@ -445,13 +445,13 @@ export default function SidebarLayout({ children }: { children: React.ReactNode 
 
       {sidebarOpen && (
         <div
-          className="fixed inset-0 bg-black bg-opacity-40 z-20 md:hidden"
+          className="fixed inset-0 bg-black/40 z-20 md:hidden"
           onClick={() => setSidebarOpen(false)}
         />
       )}
 
-      <div className="flex-1 flex flex-col h-full w-full">
-        <header className="flex items-center justify-between bg-white shadow px-4 py-3 sticky top-0 z-10">
+      <div className="flex-1 flex flex-col min-w-0 min-h-0 h-screen overflow-hidden">
+        <header className="flex items-center justify-between bg-white shadow px-4 py-3 shrink-0 z-10">
           <button
             className="md:hidden text-gray-700 mr-2"
             onClick={() => setSidebarOpen(!sidebarOpen)}
@@ -463,12 +463,6 @@ export default function SidebarLayout({ children }: { children: React.ReactNode 
             {resolvePageTitle(pathname)}
           </div>
           <div className="flex items-center gap-2 sm:gap-4">
-            <input
-              type="text"
-              placeholder="Search..."
-              className="hidden sm:block rounded-lg border border-gray-200 px-3 py-2 w-40 sm:w-64 focus:outline-none focus:ring-2 focus:ring-red-400 bg-gray-100 text-gray-800"
-            />
-
             {admin && (
               <div className="relative user-menu">
                 <button
@@ -547,9 +541,9 @@ export default function SidebarLayout({ children }: { children: React.ReactNode 
             )}
           </div>
         </header>
-        <main className="flex-1 p-3 sm:p-6 bg-gray-50 overflow-y-auto">
+        <main className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-3 sm:p-6 bg-gray-50">
           {isLoading ? (
-            <div className="flex items-center justify-center h-full">
+            <div className="flex items-center justify-center min-h-[40vh]">
               <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-red-600" />
             </div>
           ) : (

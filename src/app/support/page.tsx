@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import SidebarLayout from '../sidebar-layout';
 import { canManageOrders } from '@/lib/admin-permissions';
 import ForbiddenPanel from '@/components/ForbiddenPanel';
 
@@ -92,19 +93,24 @@ export default function AdminSupportPage() {
   }, [admin, canManage, fetchTickets]);
 
   if (authLoading) {
-    return <div className="p-8 text-gray-500">Loading...</div>;
+    return (
+      <SidebarLayout>
+        <div className="text-gray-500">Loading...</div>
+      </SidebarLayout>
+    );
   }
 
   if (!canManage) {
     return (
-      <div className="p-8">
+      <SidebarLayout>
         <ForbiddenPanel permission="manage_orders" />
-      </div>
+      </SidebarLayout>
     );
   }
 
   return (
-    <div className="p-8 space-y-6">
+    <SidebarLayout>
+    <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Support / Disputes</h1>
@@ -180,5 +186,6 @@ export default function AdminSupportPage() {
         )}
       </div>
     </div>
+    </SidebarLayout>
   );
 }

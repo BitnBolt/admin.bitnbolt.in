@@ -4,6 +4,7 @@ export const dynamic = 'force-dynamic';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import SidebarLayout from '../sidebar-layout';
 import { canManageSettings } from '@/lib/admin-permissions';
 import ForbiddenPanel from '@/components/ForbiddenPanel';
 
@@ -152,22 +153,23 @@ export default function SettingsPage() {
 
   if (authLoading) {
     return (
-      <div className="p-8">
+      <SidebarLayout>
         <div className="text-gray-500">Loading...</div>
-      </div>
+      </SidebarLayout>
     );
   }
 
   if (!canManage) {
     return (
-      <div className="p-8">
+      <SidebarLayout>
         <ForbiddenPanel permission="manage_settings" />
-      </div>
+      </SidebarLayout>
     );
   }
 
   return (
-    <div className="p-8 max-w-3xl space-y-6">
+    <SidebarLayout>
+    <div className="max-w-3xl space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-gray-900">System Settings</h1>
         <p className="text-sm text-gray-500 mt-1">
@@ -332,5 +334,6 @@ export default function SettingsPage() {
         </>
       )}
     </div>
+    </SidebarLayout>
   );
 }
