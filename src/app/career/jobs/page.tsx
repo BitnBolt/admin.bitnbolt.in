@@ -6,6 +6,7 @@ import Link from 'next/link';
 import SidebarLayout from '../../sidebar-layout';
 import { canManageCareers } from '@/lib/admin-permissions';
 import ForbiddenPanel from '@/components/ForbiddenPanel';
+import { CompensationFields, COMPENSATION_LABELS } from '@/components/career/CompensationFields';
 
 interface Admin {
   id: string;
@@ -25,7 +26,9 @@ interface CareerJob {
   responsibilities: string[];
   requirements: string[];
   duration?: string;
+  compensationType?: string;
   stipend?: string;
+  certificateFee?: number;
   openings?: number;
   applicationDeadline?: string;
   isPublished: boolean;
@@ -58,12 +61,17 @@ const emptyForm = {
   responsibilitiesText: '',
   requirementsText: '',
   duration: '',
+  compensationType: 'unpaid',
   stipend: '',
+  certificateFee: '',
   openings: '',
   applicationDeadline: '',
   isPublished: false,
   isOpen: true,
 };
+
+const jobCompensation = (job: CareerJob) =>
+  job.compensationType || (job.stipend ? 'stipend' : 'unpaid');
 
 export default function CareerJobsPage() {
   const router = useRouter();
@@ -163,7 +171,9 @@ export default function CareerJobsPage() {
       responsibilitiesText: (job.responsibilities || []).join('\n'),
       requirementsText: (job.requirements || []).join('\n'),
       duration: job.duration || '',
+      compensationType: jobCompensation(job),
       stipend: job.stipend || '',
+      certificateFee: job.certificateFee != null ? String(job.certificateFee) : '',
       openings: job.openings != null ? String(job.openings) : '',
       applicationDeadline: job.applicationDeadline
         ? job.applicationDeadline.slice(0, 10)
@@ -198,7 +208,9 @@ export default function CareerJobsPage() {
         .map((s) => s.trim())
         .filter(Boolean),
       duration: form.duration.trim() || undefined,
+      compensationType: form.compensationType,
       stipend: form.stipend.trim() || undefined,
+      certificateFee: form.certificateFee ? Number(form.certificateFee) : undefined,
       openings: form.openings ? Number(form.openings) : undefined,
       applicationDeadline: form.applicationDeadline || undefined,
       isPublished: form.isPublished,
@@ -361,6 +373,10 @@ export default function CareerJobsPage() {
                           {job.category}
                           {job.department ? ` · ${job.department}` : ''}
                         </p>
+                        <p className="text-xs text-gray-500">
+                          {COMPENSATION_LABELS[jobCompensation(job)]}
+                          {jobCompensation(job) === 'paid_certificate' ? ` · ₹${job.certificateFee}` : ''}
+                        </p>
                       </td>
                       <td className="px-4 py-3 text-sm capitalize">{job.type.replace('_', ' ')}</td>
                       <td className="px-4 py-3 text-sm">{job.location}</td>
@@ -474,14 +490,10 @@ export default function CareerJobsPage() {
                   className="w-full rounded-lg border border-gray-200 px-3 py-2"
                 />
               </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Stipend / salary</label>
-                <input
-                  value={form.stipend}
-                  onChange={(e) => setForm({ ...form, stipend: e.target.value })}
-                  className="w-full rounded-lg border border-gray-200 px-3 py-2"
-                />
-              </div>
+              <CompensationFields
+                value={form}
+                onChange={(patch) => setForm({ ...form, ...patch })}
+              />
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Openings</label>
                 <input

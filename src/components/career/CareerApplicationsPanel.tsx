@@ -2,7 +2,9 @@
 
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { canManageCareers } from '@/lib/admin-permissions';
+import { canManageCareers, canManagePayments } from '@/lib/admin-permissions';
+import { CompensationFields } from '@/components/career/CompensationFields';
+import { ApplicationPayments } from '@/components/career/ApplicationPayments';
 import ForbiddenPanel from '@/components/ForbiddenPanel';
 
 interface Admin {
@@ -39,6 +41,13 @@ interface Application {
   resumeFileName?: string;
   status: string;
   adminNotes?: string;
+  compensationType?: string;
+  stipend?: string;
+  certificateFee?: number;
+  certificateFeePaidAt?: string;
+  internshipStart?: string;
+  internshipEnd?: string;
+  certificate?: { number?: string; issuedAt?: string };
   source?: string;
   createdAt: string;
 }
@@ -48,6 +57,8 @@ const STATUS_OPTIONS = [
   { value: 'under_review', label: 'Under review' },
   { value: 'interview', label: 'Interview' },
   { value: 'offered', label: 'Offered' },
+  { value: 'active', label: 'Active' },
+  { value: 'completed', label: 'Completed' },
   { value: 'rejected', label: 'Rejected' },
   { value: 'withdrawn', label: 'Withdrawn' },
 ];
@@ -55,6 +66,8 @@ const STATUS_OPTIONS = [
 function statusClass(status: string) {
   switch (status) {
     case 'offered':
+    case 'active':
+    case 'completed':
       return 'bg-green-100 text-green-800';
     case 'interview':
       return 'bg-blue-100 text-blue-800';
@@ -90,6 +103,13 @@ export function CareerApplicationsPanel({ scope }: { scope: ApplicationScope }) 
   const [selected, setSelected] = useState<Application | null>(null);
   const [statusEdit, setStatusEdit] = useState('submitted');
   const [notesEdit, setNotesEdit] = useState('');
+  const [terms, setTerms] = useState({
+    compensationType: 'unpaid',
+    stipend: '',
+    certificateFee: '',
+  });
+  const [startEdit, setStartEdit] = useState('');
+  const [endEdit, setEndEdit] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [capOpen, setCapOpen] = useState(false);
@@ -214,11 +234,36 @@ export function CareerApplicationsPanel({ scope }: { scope: ApplicationScope }) 
     setSelected(app);
     setStatusEdit(app.status);
     setNotesEdit(app.adminNotes || '');
+    setTerms({
+      compensationType: app.compensationType || 'unpaid',
+      stipend: app.stipend || '',
+      certificateFee: app.certificateFee != null ? String(app.certificateFee) : '',
+    });
+    setStartEdit(app.internshipStart?.slice(0, 10) || '');
+    setEndEdit(app.internshipEnd?.slice(0, 10) || '');
     setError(null);
   };
 
-  const saveApplication = async () => {
+  const issued = Boolean(selected?.certificate?.number);
+  const termsLocked = issued || Boolean(selected?.certificateFeePaidAt);
+  const feeDue =
+    selected?.status === 'completed' &&
+    selected.compensationType === 'paid_certificate' &&
+    !selected.certificateFeePaidAt;
+
+  const saveApplication = async (resendPaymentLink = false) => {
     if (!selected) return;
+    if (
+      statusEdit === 'completed' &&
+      selected.status !== 'completed' &&
+      !confirm(
+        terms.compensationType === 'paid_certificate'
+          ? `Mark complete and email ${selected.fullName} a payment link for ₹${terms.certificateFee}?`
+          : `Mark complete and issue the certificate to ${selected.fullName}? This cannot be undone.`
+      )
+    ) {
+      return;
+    }
     setSaving(true);
     setError(null);
     try {
@@ -234,6 +279,16 @@ export function CareerApplicationsPanel({ scope }: { scope: ApplicationScope }) 
           body: JSON.stringify({
             status: statusEdit,
             adminNotes: notesEdit,
+            ...(termsLocked
+              ? {}
+              : {
+                  compensationType: terms.compensationType,
+                  stipend: terms.stipend,
+                  certificateFee: terms.certificateFee ? Number(terms.certificateFee) : undefined,
+                }),
+            internshipStart: startEdit,
+            internshipEnd: endEdit,
+            resendPaymentLink,
           }),
         }
       );
@@ -309,13 +364,15 @@ export function CareerApplicationsPanel({ scope }: { scope: ApplicationScope }) 
         </div>
       )}
 
-      <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3">
+      <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-9 gap-3">
         {[
           { key: 'total', label: 'Total' },
           { key: 'submitted', label: 'Submitted' },
           { key: 'under_review', label: 'Review' },
           { key: 'interview', label: 'Interview' },
           { key: 'offered', label: 'Offered' },
+          { key: 'active', label: 'Active' },
+          { key: 'completed', label: 'Completed' },
           { key: 'rejected', label: 'Rejected' },
           { key: 'withdrawn', label: 'Withdrawn' },
         ].map((s) => (
@@ -546,8 +603,9 @@ export function CareerApplicationsPanel({ scope }: { scope: ApplicationScope }) 
               <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>
               <select
                 value={statusEdit}
+                disabled={issued}
                 onChange={(e) => setStatusEdit(e.target.value)}
-                className="w-full rounded-lg border border-gray-200 px-3 py-2"
+                className="w-full rounded-lg border border-gray-200 px-3 py-2 disabled:bg-gray-100"
               >
                 {STATUS_OPTIONS.map((o) => (
                   <option key={o.value} value={o.value}>
@@ -556,6 +614,51 @@ export function CareerApplicationsPanel({ scope }: { scope: ApplicationScope }) 
                 ))}
               </select>
             </div>
+
+            <div className="grid sm:grid-cols-2 gap-3">
+              <CompensationFields
+                value={terms}
+                disabled={termsLocked}
+                onChange={(patch) => setTerms({ ...terms, ...patch })}
+              />
+            </div>
+            <div className="grid sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Start date</label>
+                <input
+                  type="date"
+                  value={startEdit}
+                  disabled={issued}
+                  onChange={(e) => setStartEdit(e.target.value)}
+                  className="w-full rounded-lg border border-gray-200 px-3 py-2 disabled:bg-gray-100"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">End date</label>
+                <input
+                  type="date"
+                  value={endEdit}
+                  disabled={issued}
+                  onChange={(e) => setEndEdit(e.target.value)}
+                  className="w-full rounded-lg border border-gray-200 px-3 py-2 disabled:bg-gray-100"
+                />
+              </div>
+            </div>
+            {issued && (
+              <p className="text-sm text-green-700">
+                Certificate {selected.certificate?.number} issued
+              </p>
+            )}
+
+            <ApplicationPayments
+              key={selected._id}
+              applicationId={selected._id}
+              canRecordStipend={
+                canManagePayments(admin) &&
+                selected.compensationType === 'stipend' &&
+                ['active', 'completed'].includes(selected.status)
+              }
+            />
 
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Admin notes</label>
@@ -578,8 +681,17 @@ export function CareerApplicationsPanel({ scope }: { scope: ApplicationScope }) 
               >
                 Close
               </button>
+              {feeDue && (
+                <button
+                  onClick={() => saveApplication(true)}
+                  disabled={saving}
+                  className="px-4 py-2 text-sm border rounded-lg disabled:opacity-50"
+                >
+                  Save and resend payment link
+                </button>
+              )}
               <button
-                onClick={saveApplication}
+                onClick={() => saveApplication()}
                 disabled={saving}
                 className="px-4 py-2 text-sm rounded-lg bg-red-600 text-white hover:bg-red-700 disabled:opacity-50"
               >
