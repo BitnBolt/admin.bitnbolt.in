@@ -64,7 +64,7 @@ export function CompensationFields({
             onChange={(e) => onChange({ certificateFee: e.target.value })}
             className={field}
           />
-          <p className="mt-1 text-xs text-gray-500">Charged only after the internship is completed.</p>
+          <p className="mt-1 text-xs text-gray-500">Paid right after the application form. Payment confirms the internship.</p>
         </div>
       )}
     </>

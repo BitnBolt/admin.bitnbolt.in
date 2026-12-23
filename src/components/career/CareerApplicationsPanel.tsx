@@ -53,6 +53,7 @@ interface Application {
 }
 
 const STATUS_OPTIONS = [
+  { value: 'payment_pending', label: 'Awaiting payment' },
   { value: 'submitted', label: 'Submitted' },
   { value: 'under_review', label: 'Under review' },
   { value: 'interview', label: 'Interview' },
@@ -257,7 +258,7 @@ export function CareerApplicationsPanel({ scope }: { scope: ApplicationScope }) 
       statusEdit === 'completed' &&
       selected.status !== 'completed' &&
       !confirm(
-        terms.compensationType === 'paid_certificate'
+        terms.compensationType === 'paid_certificate' && !selected.certificateFeePaidAt
           ? `Mark complete and email ${selected.fullName} a payment link for ₹${terms.certificateFee}?`
           : `Mark complete and issue the certificate to ${selected.fullName}? This cannot be undone.`
       )
@@ -364,9 +365,10 @@ export function CareerApplicationsPanel({ scope }: { scope: ApplicationScope }) 
         </div>
       )}
 
-      <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-9 gap-3">
+      <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-3">
         {[
           { key: 'total', label: 'Total' },
+          { key: 'payment_pending', label: 'Awaiting payment' },
           { key: 'submitted', label: 'Submitted' },
           { key: 'under_review', label: 'Review' },
           { key: 'interview', label: 'Interview' },
@@ -607,7 +609,9 @@ export function CareerApplicationsPanel({ scope }: { scope: ApplicationScope }) 
                 onChange={(e) => setStatusEdit(e.target.value)}
                 className="w-full rounded-lg border border-gray-200 px-3 py-2 disabled:bg-gray-100"
               >
-                {STATUS_OPTIONS.map((o) => (
+                {STATUS_OPTIONS.filter(
+                  (o) => o.value !== 'payment_pending' || selected.status === 'payment_pending'
+                ).map((o) => (
                   <option key={o.value} value={o.value}>
                     {o.label}
                   </option>
