@@ -28,10 +28,15 @@ import {
   FaInbox,
   FaTruck,
   FaMicrochip,
+  FaRupeeSign,
 } from "react-icons/fa";
 import {
   canManageNotifications,
+  canManagePayments,
+  canManageSettings,
+  canManageUsers,
   canViewAudit,
+  canViewSimulator,
   hasPermission,
   isSuperAdmin,
 } from "@/lib/admin-permissions";
@@ -59,6 +64,7 @@ type NavGroup = {
     icon: ReactNode;
     label: string;
     isActive: (pathname: string) => boolean;
+    visible?: (admin: Admin | null) => boolean;
   }>;
 };
 
@@ -173,12 +179,31 @@ const navItems: NavItem[] = [
     permission: "manage_orders",
   },
   {
-    kind: "link",
-    href: "/simulator",
+    kind: "group",
+    id: "simulator",
     icon: <FaMicrochip size={18} />,
-    label: "IoT Simulator",
+    label: "IoT Board",
     isActive: (pathname) => pathname.startsWith("/simulator"),
-    permission: "manage_users",
+    permission: "simulator",
+    children: [
+      {
+        href: "/simulator/customers",
+        icon: <FaUsers size={14} />,
+        label: "Customers",
+        isActive: (pathname) =>
+          pathname === "/simulator" ||
+          pathname.startsWith("/simulator/customers") ||
+          (pathname.startsWith("/simulator/") && !pathname.startsWith("/simulator/prices")),
+        visible: (admin) => canManageUsers(admin),
+      },
+      {
+        href: "/simulator/prices",
+        icon: <FaRupeeSign size={14} />,
+        label: "Module prices",
+        isActive: (pathname) => pathname.startsWith("/simulator/prices"),
+        visible: (admin) => canManagePayments(admin) || canManageSettings(admin) || canManageUsers(admin),
+      },
+    ],
   },
   {
     kind: "link",
@@ -268,6 +293,9 @@ function canSeeNavItem(admin: Admin | null, item: NavItem): boolean {
   if (!item.permission) return true;
   if (item.permission === "manage_notifications") {
     return canManageNotifications(admin);
+  }
+  if (item.permission === "simulator") {
+    return canViewSimulator(admin);
   }
   if (item.permission === "view_audit") {
     return canViewAudit(admin);
@@ -428,7 +456,7 @@ export default function SidebarLayout({ children }: { children: React.ReactNode 
                 </button>
                 {expanded && (
                   <div className="ml-3 border-l border-gray-600 pl-2 space-y-0.5">
-                    {item.children.map((child) => (
+                    {item.children.filter((child) => !child.visible || child.visible(admin)).map((child) => (
                       <Link
                         key={child.href}
                         href={child.href}

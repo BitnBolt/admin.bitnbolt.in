@@ -55,6 +55,14 @@ export function canManageNotifications(admin: AdminAuth | null | undefined) {
   );
 }
 
+export function canViewSimulator(admin: AdminAuth | null | undefined) {
+  return canManageUsers(admin) || canManagePayments(admin) || canManageSettings(admin);
+}
+
+export function canSetSimulatorPrices(admin: AdminAuth | null | undefined) {
+  return canManagePayments(admin) || canManageSettings(admin);
+}
+
 /** Audit log viewers: manage_admins or manage_settings (matches API). */
 export function canViewAudit(admin: AdminAuth | null | undefined) {
   return canManageAdmins(admin) || canManageSettings(admin);

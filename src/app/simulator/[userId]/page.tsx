@@ -117,8 +117,8 @@ export default function SimulatorCustomerPage() {
 
   return (
     <SidebarLayout>
-      <div className="space-y-4">
-        <Link href="/simulator" className="text-sm text-blue-600">
+      <div className="space-y-3">
+        <Link href="/simulator/customers" className="text-sm text-blue-600">
           Back to customers
         </Link>
         {detail && (
@@ -141,14 +141,33 @@ export default function SimulatorCustomerPage() {
                 </div>
               ))}
             </div>
-            <div className="rounded-lg bg-white p-4 shadow">
-              <h2 className="text-sm font-semibold">Modules</h2>
-              <p className="mt-1 text-xs text-gray-500">Unlocked now: {detail.modules.join(', ') || 'none'}</p>
-              <div className="mt-3 space-y-2">
+            <div className="rounded-lg bg-white p-3 shadow">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 className="text-sm font-semibold">Modules</h2>
+                  <p className="text-xs text-gray-500">Unlocked now: {detail.modules.join(', ') || 'none'}</p>
+                </div>
+                {canEdit && (
+                  <div className="flex flex-wrap gap-2">
+                    <button type="button" disabled={busy} onClick={() => act('reset-device')} className="rounded border px-2.5 py-1 text-sm">
+                      Reset device
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => act(detail.blocked ? 'unblock' : 'block')}
+                      className="rounded border px-2.5 py-1 text-sm"
+                    >
+                      {detail.blocked ? 'Unblock access' : 'Block access'}
+                    </button>
+                  </div>
+                )}
+              </div>
+              <div className="mt-2 divide-y">
                 {MODULES.map(([id, label]) => {
                   const owned = detail.owned.includes(id) || detail.owned.includes('full');
                   return (
-                    <div key={id} className="flex items-center justify-between text-sm">
+                    <div key={id} className="flex items-center justify-between py-1.5 text-sm">
                       <span>{label}</span>
                       {canEdit && (
                         <button
@@ -165,22 +184,7 @@ export default function SimulatorCustomerPage() {
                 })}
               </div>
             </div>
-            {canEdit && (
-              <div className="flex flex-wrap gap-2">
-                <button type="button" disabled={busy} onClick={() => act('reset-device')} className="rounded border px-3 py-2 text-sm">
-                  Reset device
-                </button>
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => act(detail.blocked ? 'unblock' : 'block')}
-                  className="rounded border px-3 py-2 text-sm"
-                >
-                  {detail.blocked ? 'Unblock access' : 'Block access'}
-                </button>
-              </div>
-            )}
-            <div className="rounded-lg bg-white p-4 shadow">
+            <div className="rounded-lg bg-white p-3 shadow">
               <h2 className="text-sm font-semibold">Payments</h2>
               <ul className="mt-2 space-y-2 text-sm">
                 {detail.orders.map((order) => (
