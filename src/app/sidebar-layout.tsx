@@ -125,6 +125,12 @@ const navItems: NavItem[] = [
         isActive: (pathname) => pathname.startsWith("/career/jobs"),
       },
       {
+        href: "/career/users",
+        icon: <FaUsers size={14} />,
+        label: "Career users",
+        isActive: (pathname) => pathname.startsWith("/career/users"),
+      },
+      {
         href: "/career/applications",
         icon: <FaClipboardList size={14} />,
         label: "Internship Applications",
