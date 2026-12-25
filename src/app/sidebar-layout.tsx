@@ -27,6 +27,7 @@ import {
   FaHistory,
   FaInbox,
   FaTruck,
+  FaMicrochip,
 } from "react-icons/fa";
 import {
   canManageNotifications,
@@ -170,6 +171,14 @@ const navItems: NavItem[] = [
     label: "Delivery",
     isActive: (pathname) => pathname.startsWith("/delivery"),
     permission: "manage_orders",
+  },
+  {
+    kind: "link",
+    href: "/simulator",
+    icon: <FaMicrochip size={18} />,
+    label: "IoT Simulator",
+    isActive: (pathname) => pathname.startsWith("/simulator"),
+    permission: "manage_users",
   },
   {
     kind: "link",
