@@ -235,6 +235,7 @@ export default function AddAdminPage() {
                     'manage_orders',
                     'manage_products',
                     'manage_careers',
+                    'manage_print3d',
                     'manage_notifications',
                     'view_analytics',
                     'manage_payments',

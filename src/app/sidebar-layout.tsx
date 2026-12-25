@@ -29,6 +29,7 @@ import {
   FaTruck,
   FaMicrochip,
   FaRupeeSign,
+  FaCube,
 } from "react-icons/fa";
 import {
   canManageNotifications,
@@ -36,6 +37,7 @@ import {
   canManageSettings,
   canManageUsers,
   canViewAudit,
+  canManagePrint3d,
   canViewSimulator,
   hasPermission,
   isSuperAdmin,
@@ -143,6 +145,28 @@ const navItems: NavItem[] = [
         icon: <FaGraduationCap size={14} />,
         label: "CAP Applications",
         isActive: (pathname) => pathname.startsWith("/career/cap-applications"),
+      },
+    ],
+  },
+  {
+    kind: "group",
+    id: "print3d",
+    icon: <FaCube size={18} />,
+    label: "Print 3D",
+    isActive: (pathname) => pathname.startsWith("/print3d"),
+    permission: "print3d",
+    children: [
+      {
+        href: "/print3d/orders",
+        icon: <FaClipboardList size={14} />,
+        label: "Print orders",
+        isActive: (pathname) => pathname.startsWith("/print3d/orders"),
+      },
+      {
+        href: "/print3d/downloads",
+        icon: <FaFileAlt size={14} />,
+        label: "Paid downloads",
+        isActive: (pathname) => pathname.startsWith("/print3d/downloads"),
       },
     ],
   },
@@ -299,6 +323,9 @@ function canSeeNavItem(admin: Admin | null, item: NavItem): boolean {
   if (!item.permission) return true;
   if (item.permission === "manage_notifications") {
     return canManageNotifications(admin);
+  }
+  if (item.permission === "print3d") {
+    return canManagePrint3d(admin);
   }
   if (item.permission === "simulator") {
     return canViewSimulator(admin);

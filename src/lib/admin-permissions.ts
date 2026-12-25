@@ -49,6 +49,10 @@ export function canManageCareers(admin: AdminAuth | null | undefined) {
   return hasPermission(admin, 'manage_careers');
 }
 
+export function canManagePrint3d(admin: AdminAuth | null | undefined) {
+  return hasPermission(admin, 'manage_print3d') || hasPermission(admin, 'manage_orders');
+}
+
 export function canManageNotifications(admin: AdminAuth | null | undefined) {
   return (
     hasPermission(admin, 'manage_notifications') || hasPermission(admin, 'manage_settings')
